@@ -9,7 +9,7 @@ import { TextGradientScroll } from './components/text-gradient-scroll.tsx'
 import { InteractiveTiltCard } from './components/tilt-card.tsx'
 import SplitText from './components/splittext.tsx'
 import TargetCursor from './components/targetcursor.tsx'
-import { Card3DList } from './components/animated-3d-card.tsx'
+import SpecularButton from './components/SpecularButton.tsx'
 import LogoLoop from './components/logoloop.tsx'
 import ScrollStack, { ScrollStackItem } from './components/ScrollStack.tsx'
 import SpotlightCard from './components/spotlight-card.tsx'
@@ -565,13 +565,60 @@ function App() {
           fontSize="clamp(1.5rem, 20.5vw, 5rem)"
           className="mb-14"
         />
-        <Card3DList
-          cards={skillCategories}
-          columns={3}
-          gap="lg"
-          size="sm"
-          variant="premium"
-        />
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+          {skillCategories.map(({ id, title, icon, skills }) => (
+            <SpecularButton
+              key={id}
+              size="sm"
+              radius={16}
+              tint="#ffffff"
+              tintOpacity={0.05}
+              blur={8}
+              textColor="#f1efea"
+              lineColor="#ffffff"
+              baseColor="#8b8b8b"
+              useWebGL={false}
+              role="article"
+              tabIndex={-1}
+              className="cursor-target h-full w-full [&>span:last-child]:h-full [&>span:last-child]:w-full"
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'stretch',
+                justifyContent: 'flex-start',
+                padding: '1.25rem',
+                textAlign: 'left',
+                whiteSpace: 'normal',
+                background: 'rgba(18, 17, 24, 0.55)',
+              }}
+            >
+              <span className="flex h-full w-full flex-col justify-between gap-5">
+                <span className="flex items-start justify-between gap-3">
+                  <span className="flex max-w-[80%] flex-col items-start gap-2">
+                    <span className="h-2.5 w-2.5 rounded-full bg-white/40" />
+                    <span className="text-3xl font-semibold leading-[1.1] tracking-tight text-white">
+                      {title}
+                    </span>
+                  </span>
+                  <span className="text-3xl text-white/90 [&_svg]:h-7 [&_svg]:w-7">
+                    {icon}
+                  </span>
+                </span>
+
+                <span className="flex flex-wrap gap-2">
+                  {skills.map((skill) => (
+                    <span
+                      key={skill}
+                      className="rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-base font-semibold leading-tight tracking-wide text-white/90 backdrop-blur-sm"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </span>
+              </span>
+            </SpecularButton>
+          ))}
+        </div>
       </section>
 
       <section className="relative overflow-hidden py-14 text-white [&_svg]:drop-shadow-[0_1px_10px_rgba(255,255,255,0.18)]">

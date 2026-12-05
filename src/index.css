@@ -109,6 +109,77 @@ html::-webkit-scrollbar {
   margin-left: clamp(-380px, -18vw, 0px);
 }
 
+/* CSS-only specular edge for SpecularButton cards. The default SpecularButton
+   draws its edge with a WebGL canvas; a grid of those canvases can exhaust the
+   browser's WebGL context budget and steal the hero/navbar contexts. In CSS
+   mode (`useWebGL={false}`) this overlay paints the same kind of highlight
+   with no GL context at all.
+
+   The bright arc is a conic gradient whose start angle is driven by the
+   pointer (`--sb-css-angle`), so the glow sits on the side of the card nearest
+   the cursor — the same read as the WebGL shader. The linear layer keeps a
+   faint rim visible while the card is idle. */
+@property --sb-css-angle {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+.sb-css-border {
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  padding: 1.5px;
+  border-radius: calc(var(--sb-radius, 16px) + 1px);
+  pointer-events: none;
+  background:
+    radial-gradient(
+      150px circle at var(--sb-css-x, 50%) var(--sb-css-y, 0%),
+      rgba(255, 255, 255, 0.9),
+      rgba(255, 255, 255, 0.28) 40%,
+      transparent 72%
+    ),
+    conic-gradient(
+      from calc(var(--sb-css-angle, 0deg) - 34deg),
+      transparent 0deg,
+      rgba(255, 255, 255, 0.06) 10deg,
+      rgba(255, 255, 255, 0.95) 34deg,
+      rgba(255, 255, 255, 0.06) 60deg,
+      transparent 72deg,
+      transparent 180deg,
+      rgba(255, 255, 255, 0.04) 200deg,
+      rgba(255, 255, 255, 0.38) 218deg,
+      rgba(255, 255, 255, 0.04) 236deg,
+      transparent 258deg,
+      transparent 360deg
+    ),
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.22),
+      rgba(255, 255, 255, 0.08) 30%,
+      rgba(255, 255, 255, 0.05) 55%,
+      rgba(255, 255, 255, 0.1) 80%,
+      rgba(255, 255, 255, 0.2)
+    );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.8;
+  transition:
+    opacity 0.35s ease,
+    --sb-css-angle 0.18s linear;
+}
+
+button:hover > .sb-css-border,
+button:focus-visible > .sb-css-border {
+  opacity: 1;
+}
+
 @layer utilities {
   .animate-marquee {
     animation-name: marquee;
