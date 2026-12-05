@@ -14,7 +14,7 @@ import LogoLoop from './components/logoloop.tsx'
 import ScrollStack, { ScrollStackItem } from './components/ScrollStack.tsx'
 import SpotlightCard from './components/spotlight-card.tsx'
 import Timeline from './components/timeline.tsx'
-import ScrollReveal from './components/ScrollReveal.tsx'
+import FlowingMenu from './components/FlowingMenu.tsx'
 import { CardSpotlight } from './components/CardSpotlight.tsx'
 import BeamBorder from './components/border-beam.tsx'
 import Lanyard from './components/Lanyard.tsx'
@@ -326,6 +326,8 @@ const softSkills = [
   'Problem Solving',
   'Effective Communication',
 ]
+
+const softSkillItems = softSkills.map(skill => ({ text: skill, marquee: skill }))
 
 const languages = [
   { title: 'English', subtitle: 'Intermediate', accent: '#4da3ff' },
@@ -703,38 +705,45 @@ function App() {
       />
     </section>
 
-    {/* Soft Skills — TextReveal heading + ScrollReveal (GSAP word reveal) per
-        skill. Lives at root level with `relative z-10` like the neighbouring
-        sections, so the fixed kinetic canvas still shows through behind it.
-        `mode="enter"` plays the reveal once on scroll-in (scrub mode would
-        need much more scroll distance than this short list provides). */}
-    <section id="soft-skills" className="relative z-10 px-6 py-24 md:pl-24 md:pr-10 md:py-32">
-      <TextReveal
-        text="Soft Skills"
-        as="h2"
-        color="#f1efea"
-        fontSize="clamp(1.5rem, 11.5vw, 5rem)"
-        className="mb-14"
-      />
-      <div className="flex max-w-4xl flex-col">
-        {softSkills.map(skill => (
-          <ScrollReveal
-            key={skill}
-            mode="enter"
-            splitBy="words"
-            effect="rise"
-            stagger={0.08}
-            duration={0.9}
-            smoothing={0}
-            baseOpacity={0.12}
-            baseRotation={2}
-            baseOffset={16}
-            containerClassName="my-1"
-            textClassName="text-[clamp(1.5rem,3.4vw,2.6rem)] leading-[1.4] text-[#f1efea]"
-          >
-            {skill}
-          </ScrollReveal>
-        ))}
+    {/* Soft Skills — TextReveal heading + FlowingMenu marquee list. Lives at
+        root level with `relative z-10` like the neighbouring sections, so the
+        fixed kinetic canvas still shows through behind it. The menu needs an
+        explicit height: its rows split the container with `flex-1`. */}
+    <section id="soft-skills" className="relative z-10 py-24 md:py-32">
+      <div className="px-6 md:pl-24 md:pr-10">
+        <TextReveal
+          text="Soft Skills"
+          as="h2"
+          color="#f1efea"
+          fontSize="clamp(1.5rem, 11.5vw, 5rem)"
+          className="mb-14"
+        />
+      </div>
+      {/* Full-bleed menu: rows and the hover marquee band span the whole
+          viewport so the white scroll effect starts at both screen edges.
+          Labels stay centred because the row is a centred flex container. */}
+      <div
+        className="soft-skills-menu relative w-full overflow-hidden"
+        style={{ height: 'clamp(280px, calc(110vw - 90px), 500px)' }}
+      >
+        <FlowingMenu
+          items={softSkillItems}
+          speed={70}
+          direction="left"
+          followCursor={0.4}
+          duration={0.55}
+          stretch={0.6}
+          magnet={0.25}
+          textColor="#f1efea"
+          bgColor="transparent"
+          marqueeBgColor="#f1efea"
+          marqueeTextColor="#120F17"
+          borderColor="rgba(255,255,255,0.14)"
+          dividers
+          align="center"
+          intro
+          ariaLabel="Soft skills"
+        />
       </div>
     </section>
 

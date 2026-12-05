@@ -109,6 +109,25 @@ html::-webkit-scrollbar {
   margin-left: clamp(-380px, -18vw, 0px);
 }
 
+/* This FlowingMenu instance renders labels only — no row indices, meta, or
+   arrows. The component still reserves a gutter for the (empty) index column,
+   which eats into the longest label on narrow screens. Collapse both empty
+   side cells and centre the label across the full row. */
+.soft-skills-menu nav li > a,
+.soft-skills-menu nav li > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.soft-skills-menu nav li > a > span:first-child,
+.soft-skills-menu nav li > button > span:first-child,
+.soft-skills-menu nav li > a > span:last-child,
+.soft-skills-menu nav li > button > span:last-child {
+  display: none;
+}
+
 /* CSS-only specular edge for SpecularButton cards. The default SpecularButton
    draws its edge with a WebGL canvas; a grid of those canvases can exhaust the
    browser's WebGL context budget and steal the hero/navbar contexts. In CSS
