@@ -20,6 +20,7 @@ import BeamBorder from './components/border-beam.tsx'
 import Lanyard from './components/Lanyard.tsx'
 import { MacbookExperience } from './components/macbook-experience.tsx'
 import { WorksWheel } from './components/works-wheel.tsx'
+import BounceCards from './components/BounceCards.tsx'
 import ContactWithGlobe from './components/contact-with-globe.tsx'
 import GradualBlur from './components/GradualBlur.tsx'
 import aboutImage from './components/assest/about-side-image.png'
@@ -851,17 +852,9 @@ function App() {
       </MacbookExperience>
     </section>
 
-    {/* Certification & Resume — TextReveal heading + WorksWheel. The wheel
-        listens to wheel/drag/arrow keys over its stage and only cancels page
-        scroll while it still has items to turn to, so it never traps the reader
-        at either end. `h-[70vh]` overrides the component's `h-full` (which would
-        collapse — everything inside is absolutely positioned).
-        TextReveal renders one nowrap line (NBSP spaces, 1em mask), so the
-        fontSize clamp is load-bearing: the heading grew from "Certification" to
-        "Certification & Resume" (13.3em of glyph at 800 weight, measured), and
-        at the old 8.7vw it ran past the container on anything narrower than
-        ~1400px. Same treatment as "Professional Experience" — narrower than it,
-        so 5.7vw is roomier for it too. */}
+    {/* Certification & Resume — TextReveal heading + BounceCards. The cards
+        animate in with a springy bounce and respond to hover. `h-[70vh]` gives
+        the cards room to spread out. */}
     <section id="certification" className="relative z-10 py-24 md:py-32">
       <span id="certifications" className="sr-only" />
       <div className="px-6 md:pl-24 md:pr-10">
@@ -873,11 +866,27 @@ function App() {
           className="mb-14"
         />
       </div>
-      <WorksWheel
-        items={certifications}
-        label="Certificates"
-        className="h-[70vh]"
-      />
+      <div className="flex items-center justify-center">
+        <BounceCards
+          images={certifications.map(c => ({ src: c.image, title: c.title }))}
+          containerWidth={1000}
+          containerHeight={500}
+          cardSize={220}
+          spread={120}
+          rotation={12}
+          arc={20}
+          pushDistance={180}
+          hoverScale={1.08}
+          bounciness={0.7}
+          animationDelay={0.3}
+          animationStagger={0.08}
+          borderWidth={4}
+          borderColor="#ffffff"
+          radius={20}
+          shadow
+          enableHover
+        />
+      </div>
     </section>
 
     {/* Languages — TextReveal heading + CardSpotlight (Aceternity-style
