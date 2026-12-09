@@ -427,6 +427,54 @@ Please follow the existing code style (Tailwind classes, `.jsx`/`.tsx` conventio
 
 ---
 
+## 📝 Blog (Neon + Vercel)
+
+The site has a private blog backed by **Neon Postgres**, with serverless API routes in `api/` and an owner-only admin console.
+
+| Route | What it does |
+| --- | --- |
+| `/blog` | Public list of published posts |
+| `/blog/:slug` | A single published post |
+| `/admin` | Owner login + create / edit / delete posts |
+
+### 1. Create the Neon database
+
+1. Create a project at [neon.tech](https://neon.tech).
+2. From **Connect**, copy the **pooled** connection string.
+3. You do not need to run SQL manually — the `posts` table is created automatically on the first API request.
+
+### 2. Environment variables
+
+Add these to `.env` locally **and** to Vercel → Project → Settings → Environment Variables:
+
+```env
+DATABASE_URL=postgresql://...        # Neon pooled connection string
+ADMIN_EMAIL=you@example.com          # the only account allowed to log in
+ADMIN_PASSWORD=change-me             # use a strong password
+SESSION_SECRET=...                   # long random string that signs the login cookie
+CLOUDINARY_CLOUD_NAME=...            # optional, for image upload
+CLOUDINARY_API_KEY=...
+CLOUDINARY_API_SECRET=...
+```
+
+Generate a session secret with:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+If Cloudinary is not configured you can still publish posts and paste image URLs instead of uploading files. Uploaded images are compressed in the browser, signed server-side, and stored on Cloudinary; Neon only stores the URLs.
+
+### 3. Development
+
+`npm run dev` serves both Vite and the `/api` routes (via a small middleware in `vite.config.js`), so no second process is needed.
+
+### 4. Deploy
+
+`vercel.json` rewrites `/blog`, `/blog/*` and `/admin` to the SPA, and every file in `api/` becomes a Vercel serverless function. The admin session is an HttpOnly, signed cookie; write access is checked on the server for every request.
+
+---
+
 ## 📄 License
 
 This project is licensed under the [MIT License](LICENSE).
