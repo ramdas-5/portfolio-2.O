@@ -2,15 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
-import Lenis from 'lenis'
-
-// Inertia smooth scrolling for the whole page. Users who ask for reduced
-// motion get native, unsmoothed scrolling instead.
-const prefersReducedMotion =
-  typeof window !== 'undefined' &&
-  Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
-
-const lenis = new Lenis(prefersReducedMotion ? { smoothWheel: false } : {})
+import { lenis, prefersReducedMotion } from './lib/smooth-scroll.js'
 
 function raf(time) {
   lenis.raf(time)

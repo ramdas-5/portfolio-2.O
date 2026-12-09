@@ -11,6 +11,7 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
+import { lockPageScroll, unlockPageScroll } from "../lib/smooth-scroll.js";
 
 export interface ImageLightboxBox {
   left: number;
@@ -172,12 +173,14 @@ export function ImageLightbox({
       if (event.key === "Escape") close();
     };
     window.addEventListener("keydown", onKey);
+    lockPageScroll();
     const root = document.documentElement;
     const prev = root.style.overflow;
     root.style.overflow = "hidden";
     rootRef.current?.focus({ preventScroll: true });
     return () => {
       window.removeEventListener("keydown", onKey);
+      unlockPageScroll();
       root.style.overflow = prev;
     };
   }, [close]);

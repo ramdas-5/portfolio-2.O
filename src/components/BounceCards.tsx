@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { lockPageScroll, unlockPageScroll } from '../lib/smooth-scroll.js';
 
 export type BounceCardImage = string | { src: string; alt?: string; title?: string };
 
@@ -125,6 +126,30 @@ export default function BounceCards({
 
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+
+  // Lock the page behind the full-view modal: native scroll, touch, and the
+  // Lenis inertia scroller (which ignores `overflow: hidden` and would keep
+  // moving the page on wheel/touch otherwise).
+  useEffect(() => {
+    if (expandedIndex !== null) {
+      lockPageScroll();
+      const originalBodyOverflow = document.body.style.overflow;
+      const originalHtmlOverflow = document.documentElement.style.overflow;
+      document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
+      // Also prevent touchmove on body
+      const preventTouchMove = (e: TouchEvent) => e.preventDefault();
+      document.body.addEventListener('touchmove', preventTouchMove, { passive: false });
+      document.documentElement.addEventListener('touchmove', preventTouchMove, { passive: false });
+      return () => {
+        unlockPageScroll();
+        document.body.style.overflow = originalBodyOverflow;
+        document.documentElement.style.overflow = originalHtmlOverflow;
+        document.body.removeEventListener('touchmove', preventTouchMove);
+        document.documentElement.removeEventListener('touchmove', preventTouchMove);
+      };
+    }
+  }, [expandedIndex]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -308,6 +333,11 @@ export default function BounceCards({
       }
     };
     const onKey = (event: KeyboardEvent) => {
+      // Close modal on Escape
+      if (event.key === 'Escape' && expandedIndex !== null) {
+        setExpandedIndex(null);
+        return;
+      }
       if (event.key !== 'Enter' && event.key !== ' ') return;
       const index = cardRefs.current.indexOf(event.target as HTMLDivElement);
       if (index < 0 || !settingsRef.current.clickable) return;
@@ -400,8 +430,13 @@ export default function BounceCards({
       </div>
       {expandedIndex !== null && cards[expandedIndex]?.src && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-sm"
+          data-lenis-prevent
+          className="fixed inset-0 z-[100] flex items-center justify-center overscroll-contain bg-black/95 backdrop-blur-sm"
           onClick={handleCloseModal}
+          onWheel={(e) => e.preventDefault()}
+          onTouchMove={(e) => e.preventDefault()}
+          onKeyDown={(e) => e.key === 'Escape' && handleCloseModal()}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-label={`${cards[expandedIndex].title || 'Certificate'} full view`}
