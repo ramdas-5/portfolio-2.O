@@ -15,13 +15,13 @@ import ScrollStack, { ScrollStackItem } from './components/ScrollStack.tsx'
 import SpotlightCard from './components/spotlight-card.tsx'
 import Timeline from './components/timeline.tsx'
 import FlowingMenu from './components/FlowingMenu.tsx'
-import { CardSpotlight } from './components/CardSpotlight.tsx'
 import BeamBorder from './components/border-beam.tsx'
 import Lanyard from './components/Lanyard.tsx'
 import { MacbookExperience } from './components/macbook-experience.tsx'
 import { WorksWheel } from './components/works-wheel.tsx'
 import BounceCards from './components/BounceCards.tsx'
 import ContactWithGlobe from './components/contact-with-globe.tsx'
+import HalftoneWordmarkFooter from './components/hatftone-wordmark-footer.tsx'
 import GradualBlur from './components/GradualBlur.tsx'
 import aboutImage from './components/assest/about-side-image.png'
 import studioPortrait from './components/assest/Studio Portrait of a Bearded Man.png'
@@ -41,7 +41,6 @@ import {
   IconTool,
   IconMail,
   IconSparkles,
-  IconLanguage,
 } from '@tabler/icons-react'
 import {
   Code,
@@ -106,7 +105,6 @@ const navItems = [
   { label: 'Soft Skills', href: '#soft-skills' },
   { label: 'Experience', href: '#experience' },
   { label: 'Certifications', href: '#certification' },
-  { label: 'Languages', href: '#languages' },
   { label: 'Contact', href: '#contact' },
 ]
 
@@ -119,8 +117,38 @@ const dockItems = [
   { title: 'Soft Skills', icon: <IconSparkles className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#soft-skills' },
   { title: 'Experience', icon: <IconBriefcase className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#experience' },
   { title: 'Certifications', icon: <IconCertificate className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#certification' },
-  { title: 'Languages', icon: <IconLanguage className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#languages' },
   { title: 'Contact', icon: <IconMail className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#contact' },
+]
+
+// Footer link columns — internal anchors glide with Lenis (main.jsx listens for
+// `a[href^="#"]`); the rest open the real profile / inbox.
+const footerColumns = [
+  {
+    title: 'Explore',
+    links: [
+      { label: 'Home', href: '#home' },
+      { label: 'About', href: '#about' },
+      { label: 'Skills', href: '#skill' },
+      { label: 'Projects', href: '#projects' },
+    ],
+  },
+  {
+    title: 'More',
+    links: [
+      { label: 'Education', href: '#education' },
+      { label: 'Experience', href: '#experience' },
+      { label: 'Certifications', href: '#certification' },
+      { label: 'Contact', href: '#contact' },
+    ],
+  },
+  {
+    title: 'Connect',
+    links: [
+      { label: 'GitHub', href: 'https://github.com/ramdas-5' },
+      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/dev-ramdas' },
+      { label: 'Email', href: 'mailto:ramdashembram05@gmail.com' },
+    ],
+  },
 ]
 
 const skillsRowOne = ['React', 'Next.js', 'JavaScript', 'TypeScript', 'HTML5', 'CSS3', 'Tailwind CSS', 'Vite']
@@ -330,12 +358,6 @@ const softSkills = [
 
 const softSkillItems = softSkills.map(skill => ({ text: skill, marquee: skill }))
 
-const languages = [
-  { title: 'English', subtitle: 'Intermediate', accent: '#4da3ff' },
-  { title: 'Hindi', subtitle: 'Fluent', accent: '#ffa94d' },
-  { title: 'Bengali', subtitle: 'Native', accent: '#b197fc' },
-]
-
 const experiences = [
   {
     id: 'data-annotator',
@@ -391,7 +413,7 @@ function App() {
   // instead of "whichever intersects" keeps the pill on the section you are
   // reading when the tail of the previous one is still on screen.
   useEffect(() => {
-    const sectionIds = ['home', 'about', 'skill', 'projects', 'education', 'soft-skills', 'experience', 'certification', 'languages', 'contact']
+    const sectionIds = ['home', 'about', 'skill', 'projects', 'education', 'soft-skills', 'experience', 'certification', 'contact']
     let frame = 0
 
     const update = () => {
@@ -889,41 +911,35 @@ function App() {
       </div>
     </section>
 
-    {/* Languages — TextReveal heading + CardSpotlight (Aceternity-style
-        hover effect): a pointer-tracked radial mask reveals an animated
-        blue/purple dot-matrix WebGL shader over the black card, exactly as
-        CardSpotlight.tsx renders it. `relative z-20` keeps the text above the
-        z-0 overlay. Same root-level `relative z-10` section treatment as the
-        neighbours so the fixed kinetic canvas shows through. */}
-    <section id="languages" className="relative z-10 px-6 py-24 md:px-24 md:py-32">
-      <TextReveal
-        text="Languages"
-        as="h2"
-        color="#f1efea"
-        fontSize="clamp(1.5rem, 12.2vw, 5rem)"
-        className="mb-14"
-      />
-      <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {languages.map(language => (
-          <CardSpotlight key={language.title}>
-            <div className="relative z-20 flex h-full min-h-[88px] flex-col justify-center">
-              <h3 className="text-[26px] leading-tight font-semibold tracking-[-0.01em] text-white">
-                {language.title}
-              </h3>
-              <p className="mt-2 text-[15px] leading-snug text-neutral-300">
-                {language.subtitle}
-              </p>
-            </div>
-          </CardSpotlight>
-        ))}
-      </div>
-    </section>
-
     {/* Contact — email, location, LinkedIn and GitHub beside a live wireframe
         globe (contact-with-globe.tsx) with a marker pinned on Kolkata, plus a
         mailto form. Root-level `relative z-10` like the neighbouring sections so
         the fixed kinetic canvas still shows through behind it. */}
     <ContactWithGlobe />
+
+    {/* Footer — halftone wordmark (hatftone-wordmark-footer.tsx): the name set
+        enormous and cropped by the bottom edge, printed as a field of dots
+        that part around the pointer and warm in orange. Real anchors sit above
+        it, and `relative z-10` keeps it above the fixed kinetic canvas, like
+        the neighbouring sections. */}
+    <HalftoneWordmarkFooter
+      className="relative z-10"
+      wordmark="ramdas"
+      label="Ramdas Hembram"
+      meta="©2026 · Kolkata, India"
+      columns={footerColumns}
+      preset="night"
+      palette={{ background: 'transparent', ink: '#f1efea', warm: '#e9762b' }}
+      fontFamily="'Geist', 'Helvetica Neue', Arial, sans-serif"
+      fontWeight={800}
+      height="clamp(440px, 62vh, 640px)"
+      dotGap={6}
+      radius={90}
+      crop={0.22}
+      grain={0.5}
+      backToTop
+      interactive
+    />
 
     {/* Fixed UI at root level, OUTSIDE <main>: it's chrome, not content — and
         staying root-level keeps KineticGrid's `z-10` stacking context from
