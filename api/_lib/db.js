@@ -45,6 +45,17 @@ export function ensureSchema() {
         create index if not exists posts_published_created_idx
         on posts (published, created_at desc)
       `;
+      // Fallback image store used when Cloudinary is not configured. Images are
+      // compressed in the browser first, so rows stay small.
+      await sql`
+        create table if not exists blog_images (
+          id         text primary key,
+          mime       text not null,
+          data       bytea not null,
+          size       integer not null,
+          created_at timestamptz not null default now()
+        )
+      `;
     })().catch((error) => {
       schemaReady = null;
       throw error;

@@ -34,6 +34,7 @@ export default function AdminPage() {
   const [slugTouched, setSlugTouched] = useState(false)
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState('')
+  const [uploadError, setUploadError] = useState('')
 
   const loadPosts = useCallback(async () => {
     setLoadingPosts(true)
@@ -102,6 +103,7 @@ export default function AdminPage() {
     setDraft({ ...EMPTY })
     setSlugTouched(false)
     setNotice('')
+    setUploadError('')
     setEditorOpen(true)
   }
 
@@ -118,6 +120,7 @@ export default function AdminPage() {
     })
     setSlugTouched(true)
     setNotice('')
+    setUploadError('')
     setEditorOpen(true)
   }
 
@@ -136,11 +139,12 @@ export default function AdminPage() {
   async function uploadCover(file) {
     setUploading('cover')
     setNotice('')
+    setUploadError('')
     try {
       const data = await uploadImage(file, 'thumbnails')
       setField('cover_image', data.url)
     } catch (error) {
-      setNotice(error.message)
+      setUploadError(error.message)
     } finally {
       setUploading('')
     }
@@ -149,6 +153,7 @@ export default function AdminPage() {
   async function uploadGallery(files) {
     setUploading('images')
     setNotice('')
+    setUploadError('')
     try {
       const urls = []
       for (const file of files) {
@@ -157,7 +162,7 @@ export default function AdminPage() {
       }
       setDraft((current) => ({ ...current, images: [...current.images, ...urls] }))
     } catch (error) {
-      setNotice(error.message)
+      setUploadError(error.message)
     } finally {
       setUploading('')
     }
@@ -393,7 +398,11 @@ export default function AdminPage() {
                 Thumbnail
               </span>
               <div className="flex flex-wrap items-center gap-3">
-                <label className="cursor-pointer rounded-lg border border-white/15 px-4 py-2 text-sm text-white/70 transition-colors hover:border-white/30 hover:text-white">
+                <label
+                  className={`rounded-lg border border-white/15 px-4 py-2 text-sm text-white/70 transition-colors hover:border-white/30 hover:text-white ${
+                    uploading ? 'pointer-events-none opacity-50' : 'cursor-pointer'
+                  }`}
+                >
                   <input
                     type="file"
                     accept="image/*"
@@ -413,6 +422,9 @@ export default function AdminPage() {
                   placeholder="…or paste an image URL"
                 />
               </div>
+              {uploadError ? (
+                <p className="mt-2 text-sm text-red-200/80">{uploadError}</p>
+              ) : null}
               {draft.cover_image ? (
                 <div className="mt-3 flex items-center gap-3">
                   <img
@@ -435,7 +447,11 @@ export default function AdminPage() {
               <span className="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-white/40">
                 Extra images
               </span>
-              <label className="inline-block cursor-pointer rounded-lg border border-white/15 px-4 py-2 text-sm text-white/70 transition-colors hover:border-white/30 hover:text-white">
+              <label
+                className={`inline-block rounded-lg border border-white/15 px-4 py-2 text-sm text-white/70 transition-colors hover:border-white/30 hover:text-white ${
+                  uploading ? 'pointer-events-none opacity-50' : 'cursor-pointer'
+                }`}
+              >
                 <input
                   type="file"
                   accept="image/*"
@@ -449,6 +465,10 @@ export default function AdminPage() {
                 />
                 {uploading === 'images' ? 'Uploading…' : 'Upload images'}
               </label>
+              <p className="mt-2 text-xs leading-relaxed text-white/30">
+                Uploads use Cloudinary when it is configured; otherwise they are
+                stored in your Neon database and served from this site.
+              </p>
 
               {draft.images.length > 0 ? (
                 <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -489,10 +509,16 @@ export default function AdminPage() {
           <div className="flex flex-wrap items-center gap-3 border-t border-white/10 pt-5">
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || Boolean(uploading)}
               className="rounded-lg bg-[#f1efea] px-5 py-2.5 text-sm font-semibold text-[#111110] transition-opacity hover:opacity-90 disabled:opacity-50"
             >
-              {saving ? 'Saving…' : draft.id ? 'Save changes' : 'Create post'}
+              {uploading
+                ? 'Waiting for upload…'
+                : saving
+                  ? 'Saving…'
+                  : draft.id
+                    ? 'Save changes'
+                    : 'Create post'}
             </button>
             <button
               type="button"

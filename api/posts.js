@@ -14,7 +14,9 @@ export default async function handler(req, res) {
       const posts = wantsAll
         ? await sql`select * from posts order by created_at desc`
         : await sql`
-            select id, title, slug, excerpt, cover_image, published, created_at, updated_at
+            select id, title, slug, excerpt, cover_image, published,
+                   greatest(1, ceil(length(content) / 1000.0))::int as read_minutes,
+                   created_at, updated_at
             from posts
             where published = true
             order by created_at desc

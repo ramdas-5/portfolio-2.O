@@ -147,7 +147,7 @@ const footerColumns = [
     title: 'Connect',
     links: [
       { label: 'GitHub', href: 'https://github.com/ramdas-5' },
-      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/dev-ramdas' },
+      { label: 'LinkedIn', href: '//linkedin.com/in/dev-ramdas-' },
       { label: 'Email', href: 'mailto:ramdashembram05@gmail.com' },
     ],
   },

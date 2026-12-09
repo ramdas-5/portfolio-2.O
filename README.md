@@ -463,7 +463,7 @@ Generate a session secret with:
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-If Cloudinary is not configured you can still publish posts and paste image URLs instead of uploading files. Uploaded images are compressed in the browser, signed server-side, and stored on Cloudinary; Neon only stores the URLs.
+If Cloudinary is not configured, image uploads still work: the browser compresses the file and the API stores it in the `blog_images` table, serving it from `/api/images/:id`. When Cloudinary keys are present, uploads go to Cloudinary instead for CDN delivery, and Neon only stores the URLs. You can always paste an image URL as well.
 
 ### 3. Development
 
@@ -487,7 +487,7 @@ This project is licensed under the [MIT License](LICENSE).
 - **Role:** Computer Science student & Full-stack Developer
 - **Email:** via the contact form on the site (Web3Forms)
 - **GitHub:** https://github.com/ramdas-5
-- **LinkedIn:** https://linkedin.com/in/ramdas-5
+- **LinkedIn:** linkedin.com/in/dev-ramdas-
 - **Location:** Kolkata, West Bengal, India
 
 ---

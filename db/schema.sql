@@ -17,3 +17,14 @@ create table if not exists posts (
 
 create index if not exists posts_published_created_idx
   on posts (published, created_at desc);
+
+-- Fallback image store used when Cloudinary is not configured. Images are
+-- compressed in the browser before upload, so rows stay small. When Cloudinary
+-- keys are present, uploads go there instead and this table stays unused.
+create table if not exists blog_images (
+  id         text primary key,
+  mime       text not null,
+  data       bytea not null,
+  size       integer not null,
+  created_at timestamptz not null default now()
+);

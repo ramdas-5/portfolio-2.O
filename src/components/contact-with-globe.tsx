@@ -52,8 +52,8 @@ const CONTACT_LINKS: {
   },
   {
     icon: FaLinkedinIn,
-    label: "linkedin.com/in/dev-ramdas",
-    href: "https://www.linkedin.com/in/dev-ramdas",
+    label: "linkedin.com/in/dev-ramdas-",
+    href: "//linkedin.com/in/dev-ramdas-",
     external: true,
   },
   {

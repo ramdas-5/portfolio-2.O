@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { GlassBlogCard } from '../components/blog-card.tsx'
 import { BlogShell, formatDate } from './blog-shell.jsx'
 
 export default function BlogListPage() {
@@ -64,43 +65,20 @@ export default function BlogListPage() {
         </div>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2">
-          {state.posts.map((post) => (
-            <a
+          {state.posts.map((post, index) => (
+            <GlassBlogCard
               key={post.id}
+              index={index}
               href={`/blog/${encodeURIComponent(post.slug)}`}
-              className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] transition-colors hover:border-white/25 hover:bg-white/[0.04]"
-            >
-              <div className="aspect-[16/9] overflow-hidden bg-gradient-to-br from-white/10 to-white/[0.02]">
-                {post.cover_image ? (
-                  <img
-                    src={post.cover_image}
-                    alt={post.title}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center text-3xl font-semibold text-white/15">
-                    {post.title?.slice(0, 1)?.toUpperCase() || 'B'}
-                  </div>
-                )}
-              </div>
-              <div className="p-5">
-                <p className="text-[11px] uppercase tracking-[0.16em] text-white/35">
-                  {formatDate(post.created_at)}
-                </p>
-                <h2 className="mt-2 text-xl font-semibold leading-snug tracking-[-0.01em] text-white">
-                  {post.title}
-                </h2>
-                {post.excerpt ? (
-                  <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-white/50">
-                    {post.excerpt}
-                  </p>
-                ) : null}
-                <span className="mt-4 inline-block text-sm text-white/60 transition-colors group-hover:text-white">
-                  Read post →
-                </span>
-              </div>
-            </a>
+              title={post.title}
+              excerpt={post.excerpt}
+              image={post.cover_image || undefined}
+              date={formatDate(post.created_at)}
+              readTime={
+                post.read_minutes ? `${post.read_minutes} min read` : undefined
+              }
+              author={{ name: 'Ramdas Hembram' }}
+            />
           ))}
         </div>
       )}

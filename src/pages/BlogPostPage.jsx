@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ArticleCard } from '../components/card-8.tsx'
 import { BlogShell, formatDate } from './blog-shell.jsx'
 
 export default function BlogPostPage({ slug }) {
@@ -47,42 +48,24 @@ export default function BlogPostPage({ slug }) {
           </p>
         </div>
       ) : state.post ? (
-        <article className="mx-auto max-w-3xl">
-          <p className="text-[11px] uppercase tracking-[0.18em] text-white/35">
-            {formatDate(state.post.created_at)}
-          </p>
-          <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-[-0.03em] text-white sm:text-4xl">
-            {state.post.title}
-          </h1>
-          {state.post.excerpt ? (
-            <p className="mt-4 text-lg leading-relaxed text-white/55">
-              {state.post.excerpt}
-            </p>
-          ) : null}
-
-          {state.post.cover_image ? (
-            <div className="mt-8 overflow-hidden rounded-2xl border border-white/10">
-              <img
-                src={state.post.cover_image}
-                alt={state.post.title}
-                className="w-full object-cover"
-              />
-            </div>
-          ) : null}
-
-          <div className="mt-10 whitespace-pre-wrap text-[16.5px] leading-[1.85] text-white/75">
+        <article className="mx-auto w-full max-w-5xl">
+          {/* Featured card: thumbnail slider on one side, post details on the other */}
+          <ArticleCard
+            featured
+            images={[state.post.cover_image, ...(state.post.images || [])].filter(Boolean)}
+            imageAlt={state.post.title}
+            title={state.post.title}
+            headingLevel={1}
+            description={state.post.excerpt}
+            authorName="Ramdas Hembram"
+            date={formatDate(state.post.created_at)}
+            readTime={`${Math.max(
+              1,
+              Math.ceil((state.post.content || '').length / 1000)
+            )} min read`}
+          >
             {state.post.content}
-          </div>
-
-          {Array.isArray(state.post.images) && state.post.images.length > 0 ? (
-            <div className="mt-12 space-y-6">
-              {state.post.images.map((src) => (
-                <div key={src} className="overflow-hidden rounded-2xl border border-white/10">
-                  <img src={src} alt="" loading="lazy" className="w-full object-cover" />
-                </div>
-              ))}
-            </div>
-          ) : null}
+          </ArticleCard>
         </article>
       ) : null}
     </BlogShell>

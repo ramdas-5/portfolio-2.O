@@ -9,6 +9,7 @@ import logout from './api/auth/logout.js'
 import me from './api/auth/me.js'
 import posts from './api/posts.js'
 import postById from './api/posts/[id].js'
+import imageById from './api/images/[id].js'
 import upload from './api/upload.js'
 
 // The same handlers Vercel deploys under /api run inside the Vite dev server,
@@ -71,6 +72,11 @@ function matchApiRoute(pathname) {
   const post = pathname.match(/^\/api\/posts\/([^/]+)\/?$/)
   if (post) {
     return { handler: postById, params: { id: decodeURIComponent(post[1]) } }
+  }
+
+  const image = pathname.match(/^\/api\/images\/([^/]+)\/?$/)
+  if (image) {
+    return { handler: imageById, params: { id: decodeURIComponent(image[1]) } }
   }
   return null
 }
