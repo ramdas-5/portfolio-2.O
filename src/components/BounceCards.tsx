@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { lockPageScroll, unlockPageScroll } from '../lib/smooth-scroll.js';
 
 export type BounceCardImage = string | { src: string; alt?: string; title?: string };
@@ -126,6 +127,12 @@ export default function BounceCards({
 
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  // Wheel zoom for the full-view certificate, 1x (fit) to 4x.
+  const [zoom, setZoom] = useState(1);
+  const modalRef = useRef<HTMLDivElement>(null);
+  const modalImgRef = useRef<HTMLImageElement>(null);
+  const MIN_ZOOM = 1;
+  const MAX_ZOOM = 4;
 
   // Lock the page behind the full-view modal: native scroll, touch, and the
   // Lenis inertia scroller (which ignores `overflow: hidden` and would keep
@@ -149,6 +156,39 @@ export default function BounceCards({
         document.documentElement.removeEventListener('touchmove', preventTouchMove);
       };
     }
+  }, [expandedIndex]);
+
+  // A fresh card always starts fitted; closing the viewer resets it too.
+  useEffect(() => {
+    setZoom(1);
+  }, [expandedIndex]);
+
+  // Scroll up zooms in, scroll down zooms out. React registers `wheel` as a
+  // passive listener, so the non-passive binding goes on the modal itself —
+  // that way the wheel is fully claimed by the picture and never scrolls.
+  useEffect(() => {
+    const el = modalRef.current;
+    if (expandedIndex === null || !el) return undefined;
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const factor = Math.exp(-event.deltaY * 0.0015);
+      setZoom((current) => clamp(current * factor, MIN_ZOOM, MAX_ZOOM));
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [expandedIndex]);
+
+  // Escape closes from anywhere and focus moves into the viewer — the dialog
+  // lives in a portal on <body>, so listeners go on the window, not on the
+  // still-untouched section DOM.
+  useEffect(() => {
+    if (expandedIndex === null) return undefined;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setExpandedIndex(null);
+    };
+    window.addEventListener('keydown', onKey);
+    modalRef.current?.focus({ preventScroll: true });
+    return () => window.removeEventListener('keydown', onKey);
   }, [expandedIndex]);
 
   useEffect(() => {
@@ -320,6 +360,7 @@ export default function BounceCards({
       if (expandedIndex === index) {
         setExpandedIndex(null);
       } else {
+        setZoom(1);
         setExpandedIndex(index);
       }
       clickRef.current?.(index);
@@ -347,6 +388,7 @@ export default function BounceCards({
       if (expandedIndex === index) {
         setExpandedIndex(null);
       } else {
+        setZoom(1);
         setExpandedIndex(index);
       }
       clickRef.current?.(index);
@@ -428,19 +470,19 @@ export default function BounceCards({
           </div>
         )}
       </div>
-      {expandedIndex !== null && cards[expandedIndex]?.src && (
-        <div
-          data-lenis-prevent
-          className="fixed inset-0 z-[100] flex items-center justify-center overscroll-contain bg-black/95 backdrop-blur-sm"
-          onClick={handleCloseModal}
-          onWheel={(e) => e.preventDefault()}
-          onTouchMove={(e) => e.preventDefault()}
-          onKeyDown={(e) => e.key === 'Escape' && handleCloseModal()}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${cards[expandedIndex].title || 'Certificate'} full view`}
-        >
+      {expandedIndex !== null && cards[expandedIndex]?.src &&
+        createPortal(
+          <div
+            ref={modalRef}
+            data-lenis-prevent
+            className="fixed inset-0 z-[100] flex items-center justify-center overscroll-contain bg-black/95 backdrop-blur-sm"
+            onClick={handleCloseModal}
+            onTouchMove={(e) => e.preventDefault()}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${cards[expandedIndex].title || 'Certificate'} full view`}
+          >
           <button
             className="absolute top-6 right-6 z-10 p-2 text-white/70 hover:text-white transition-colors"
             onClick={(e) => { e.stopPropagation(); handleCloseModal(); }}
@@ -451,10 +493,18 @@ export default function BounceCards({
               <line x1="6" y1="6" x2="18" y2="18" />
             </svg>
           </button>
+          <div className="absolute top-6 left-6 z-10 select-none rounded-full border border-white/10 bg-black/50 px-3 py-1 text-xs font-medium tracking-tight text-white/70 backdrop-blur-sm pointer-events-none">
+            Scroll to zoom
+            <span className={`ml-2 tabular-nums ${zoom > MIN_ZOOM ? 'text-white' : 'text-white/50'}`}>
+              {Math.round(zoom * 100)}%
+            </span>
+          </div>
           <img
+            ref={modalImgRef}
             src={cards[expandedIndex].src}
             alt={cards[expandedIndex].alt || cards[expandedIndex].title || 'Certificate'}
-            className="max-w-[90vw] max-h-[90vh] object-contain"
+            className="max-w-[90vw] max-h-[90vh] origin-center object-contain transition-transform duration-100 ease-out will-change-transform"
+            style={{ transform: `scale(${zoom})` }}
             onClick={(e) => e.stopPropagation()}
           />
           {cards[expandedIndex].title && (
@@ -462,7 +512,8 @@ export default function BounceCards({
               {cards[expandedIndex].title}
             </div>
           )}
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );
