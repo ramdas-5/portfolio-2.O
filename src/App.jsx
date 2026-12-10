@@ -452,6 +452,7 @@ function App() {
             menuClassName="min-[1100px]:hidden"
             logoHref="#home"
             activeHref={navItems[activeNavIndex]?.href}
+            cta={{ label: 'Blog', href: '/blog' }}
             logo={
               <span
                 className="font-semibold text-[17px] tracking-[-0.02em]"
