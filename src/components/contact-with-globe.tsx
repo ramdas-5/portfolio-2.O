@@ -830,7 +830,7 @@ export default function ContactWithGlobe({
     <section
       id="contact"
       className={cn(
-        "relative w-full overflow-hidden px-6 py-24 md:pl-24 md:pr-10 md:py-32",
+        "relative w-full overflow-hidden px-6 py-20 md:px-10 md:py-24",
         className,
       )}
     >

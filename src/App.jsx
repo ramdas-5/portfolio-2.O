@@ -20,7 +20,6 @@ import Lanyard from './components/Lanyard.tsx'
 import { MacbookExperience } from './components/macbook-experience.tsx'
 import { WorksWheel } from './components/works-wheel.tsx'
 import BounceCards from './components/BounceCards.tsx'
-import ContactWithGlobe from './components/contact-with-globe.tsx'
 import HalftoneWordmarkFooter from './components/hatftone-wordmark-footer.tsx'
 import GradualBlur from './components/GradualBlur.tsx'
 import aboutImage from './components/assest/about-side-image.png'
@@ -105,7 +104,6 @@ const navItems = [
   { label: 'Soft Skills', href: '#soft-skills' },
   { label: 'Experience', href: '#experience' },
   { label: 'Certifications', href: '#certification' },
-  { label: 'Contact', href: '#contact' },
 ]
 
 const dockItems = [
@@ -118,7 +116,7 @@ const dockItems = [
   { title: 'Soft Skills', icon: <IconSparkles className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#soft-skills' },
   { title: 'Experience', icon: <IconBriefcase className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#experience' },
   { title: 'Certifications', icon: <IconCertificate className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#certification' },
-  { title: 'Contact', icon: <IconMail className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#contact' },
+  { title: 'Contact', icon: <IconMail className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '/contact' },
 ]
 
 // Footer link columns — internal anchors glide with Lenis (main.jsx listens for
@@ -140,7 +138,7 @@ const footerColumns = [
       { label: 'Education', href: '#education' },
       { label: 'Experience', href: '#experience' },
       { label: 'Certifications', href: '#certification' },
-      { label: 'Contact', href: '#contact' },
+      { label: 'Contact', href: '/contact' },
     ],
   },
   {
@@ -402,7 +400,7 @@ function App() {
   // instead of "whichever intersects" keeps the pill on the section you are
   // reading when the tail of the previous one is still on screen.
   useEffect(() => {
-    const sectionIds = ['home', 'about', 'skill', 'projects', 'education', 'soft-skills', 'experience', 'certification', 'contact']
+    const sectionIds = ['home', 'about', 'skill', 'projects', 'education', 'soft-skills', 'experience', 'certification']
     let frame = 0
 
     const update = () => {
@@ -452,7 +450,10 @@ function App() {
             menuClassName="min-[1100px]:hidden"
             logoHref="#home"
             activeHref={navItems[activeNavIndex]?.href}
-            cta={{ label: 'Blog', href: '/blog' }}
+            ctas={[
+              { label: 'Blog', href: '/blog' },
+              { label: 'Contact', href: '/contact' },
+            ]}
             logo={
               <span
                 className="font-semibold text-[17px] tracking-[-0.02em]"
@@ -886,11 +887,8 @@ function App() {
       </div>
     </section>
 
-    {/* Contact — email, location, LinkedIn and GitHub beside a live wireframe
-        globe (contact-with-globe.tsx) with a marker pinned on Kolkata, plus a
-        mailto form. Root-level `relative z-10` like the neighbouring sections so
-        the fixed kinetic canvas still shows through behind it. */}
-    <ContactWithGlobe />
+    {/* Contact lives on its own page (/contact) now; the navbar Blog/Contact
+        buttons and the footer link route there. */}
 
     {/* Footer — halftone wordmark (hatftone-wordmark-footer.tsx): the name set
         enormous and cropped by the bottom edge, printed as a field of dots

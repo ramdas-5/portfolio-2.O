@@ -29,6 +29,7 @@ export interface LiquidGlassNavbarProps {
   logo: ReactNode;
   items: NavItem[];
   cta?: NavCta;
+  ctas?: NavCta[];
   className?: string;
   /** Render inside an existing header instead of the fixed floating shell. */
   embedded?: boolean;
@@ -92,6 +93,7 @@ export function LiquidGlassNavbar({
   logo,
   items,
   cta,
+  ctas,
   className,
   embedded = false,
   theme = "light",
@@ -105,6 +107,7 @@ export function LiquidGlassNavbar({
   const [isOpen, setIsOpen] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
   const t = THEME[theme];
+  const actions = ctas ?? (cta ? [cta] : []);
 
   const nav = (
     <motion.nav
@@ -150,14 +153,15 @@ export function LiquidGlassNavbar({
           ))}
         </ul>
         <div className="flex items-center gap-1">
-          {cta && (
+          {actions.map((action) => (
             <a
-              href={cta.href}
+              key={action.label}
+              href={action.href}
               className={cn("hidden h-9 items-center rounded-full px-4 text-sm font-semibold transition-colors md:inline-flex", t.cta)}
             >
-              {cta.label}
+              {action.label}
             </a>
-          )}
+          ))}
           <button
             type="button"
             onClick={() => setIsOpen((open) => !open)}
@@ -190,17 +194,17 @@ export function LiquidGlassNavbar({
                   </a>
                 </motion.li>
               ))}
-              {cta && (
-                <motion.li {...riseIn(items.length, 0.08)} className="pt-2">
+              {actions.map((action, actionIndex) => (
+                <motion.li key={action.label} {...riseIn(items.length + actionIndex, 0.08)} className="pt-1">
                   <a
-                    href={cta.href}
+                    href={action.href}
                     onClick={() => setIsOpen(false)}
                     className={cn("flex h-12 w-full items-center justify-center rounded-full text-base font-semibold", t.mobileCta)}
                   >
-                    {cta.label}
+                    {action.label}
                   </a>
                 </motion.li>
-              )}
+              ))}
             </ul>
           </motion.div>
         )}

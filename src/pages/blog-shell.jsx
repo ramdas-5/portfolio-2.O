@@ -10,6 +10,7 @@ import { usePathname } from '../lib/router.js'
 const NAV_ITEMS = [
   { label: 'Home', href: '/' },
   { label: 'Blog', href: '/blog' },
+  { label: 'Contact', href: '/contact' },
 ]
 
 // Blog-sized version of the portfolio footer columns.
@@ -24,6 +25,7 @@ const FOOTER_COLUMNS = [
     title: 'Portfolio',
     links: [
       { label: 'Home', href: '/' },
+      { label: 'Contact', href: '/contact' },
       { label: 'GitHub', href: 'https://github.com/ramdas-5' },
     ],
   },
@@ -42,9 +44,18 @@ const FOOTER_COLUMNS = [
  * blog reads as part of the same site. The header stays outside it: the grid
  * wrapper clips overflow, which would stop a sticky header from sticking.
  */
-export function BlogShell({ children, title }) {
+export function BlogShell({ children, title, flush = false }) {
   const pathname = usePathname()
-  const activeHref = pathname.startsWith('/blog') ? '/blog' : '/'
+  const activeHref = pathname.startsWith('/blog')
+    ? '/blog'
+    : pathname.startsWith('/contact')
+      ? '/contact'
+      : '/'
+  const sectionSuffix = pathname.startsWith('/contact')
+    ? '/ contact'
+    : pathname.startsWith('/admin')
+      ? '/ admin'
+      : '/ blog'
 
   useEffect(() => {
     document.title = title ? `${title} — Ramdas Hembram` : 'Blog — Ramdas Hembram'
@@ -63,7 +74,7 @@ export function BlogShell({ children, title }) {
               <span className="text-[15px] font-semibold tracking-[-0.01em]">
                 Ramdas Hembram
                 <span className="ml-1.5 hidden font-normal text-white/35 sm:inline">
-                  / blog
+                  {sectionSuffix}
                 </span>
               </span>
             }
@@ -80,7 +91,13 @@ export function BlogShell({ children, title }) {
           {/* The content area always fills at least the viewport height, so the
               footer starts below the fold: nothing of it is visible until you
               scroll down. */}
-          <main className="mx-auto min-h-screen w-full max-w-5xl flex-1 px-6 py-14">
+          <main
+            className={
+              flush
+                ? 'mx-auto min-h-screen w-full max-w-5xl flex-1'
+                : 'mx-auto min-h-screen w-full max-w-5xl flex-1 px-6 py-14'
+            }
+          >
             {children}
           </main>
 
