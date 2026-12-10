@@ -10,7 +10,6 @@ import { usePathname } from '../lib/router.js'
 const NAV_ITEMS = [
   { label: 'Home', href: '/' },
   { label: 'Blog', href: '/blog' },
-  { label: 'Admin', href: '/admin' },
 ]
 
 // Blog-sized version of the portfolio footer columns.
@@ -19,7 +18,6 @@ const FOOTER_COLUMNS = [
     title: 'Blog',
     links: [
       { label: 'All posts', href: '/blog' },
-      { label: 'Admin', href: '/admin' },
     ],
   },
   {

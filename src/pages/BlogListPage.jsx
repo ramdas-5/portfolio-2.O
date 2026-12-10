@@ -35,12 +35,6 @@ export default function BlogListPage() {
             Blog
           </h1>
         </div>
-        <a
-          href="/admin"
-          className="rounded-full border border-white/15 px-4 py-2 text-sm text-white/60 transition-colors hover:border-white/30 hover:text-white"
-        >
-          Admin
-        </a>
       </div>
 
       {state.loading ? (
