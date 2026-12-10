@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import KineticGrid from './components/bg.tsx'
 import SculptureHero from './components/liquid-sculpture-hero.tsx'
-import GooeyNav from './components/GooeyNav.tsx'
+import { LiquidGlassNavbar } from './components/LiquidGlassNavbar.tsx'
 import FloatingDock from './components/floating-dock.tsx'
 import { Marquee } from './components/marquee.tsx'
 import { TextReveal } from './components/cascade-text.tsx'
@@ -394,20 +394,7 @@ const certifications = [
 ]
 
 function App() {
-  const [isScrolled, setIsScrolled] = useState(false)
   const [activeNavIndex, setActiveNavIndex] = useState(0)
-
-  // The header stays put in both scroll directions; only its background
-  // changes once you leave the top of the page.
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20)
-    }
-
-    handleScroll()
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
 
   // Track active section in view.
   // A line at 30% of the viewport decides it: the active item is the last
@@ -455,41 +442,26 @@ function App() {
 
   return (
     <>
-      <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ease-in-out ${
-          isScrolled
-            ? 'bg-[#111110]/80 backdrop-blur-md border-b border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.5)]'
-            : 'bg-transparent border-b border-transparent'
-        }`}
-      >
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 md:px-10">
-          <a
-            href="#home"
-            className="font-semibold text-[17px] tracking-[-0.02em] text-[#f1efea] hover:opacity-90 transition-opacity"
-            style={{ fontFamily: "'Geist', 'Helvetica Neue', Arial, sans-serif" }}
-          >
-            Ramdas Hembram
-          </a>
-
-          {/* The nav renders its own display class, so the wrapper owns the
-              breakpoint: below 1100px the ten items would wrap to two rows. */}
-          <div className="hidden min-[1100px]:block">
-            <GooeyNav
-              items={navItems}
-              activeIndex={activeNavIndex}
-              onChange={(index) => setActiveNavIndex(index)}
-              theme="dark"
-              size="sm"
-              frame
-              particleCount={15}
-              spread={56}
-              animationTime={600}
-              timeVariance={300}
-              gooeyness={0.5}
-              wobble={0.5}
-              hoverEffect
-            />
-          </div>
+      <header className="fixed top-0 left-0 right-0 z-50">
+        <div className="mx-auto flex h-20 max-w-7xl items-center px-6 md:px-10">
+          <LiquidGlassNavbar
+            embedded
+            theme="dark"
+            widthClass="max-w-6xl"
+            itemsClassName="hidden min-w-0 items-center overflow-x-auto min-[1100px]:flex"
+            menuClassName="min-[1100px]:hidden"
+            logoHref="#home"
+            activeHref={navItems[activeNavIndex]?.href}
+            logo={
+              <span
+                className="font-semibold text-[17px] tracking-[-0.02em]"
+                style={{ fontFamily: "'Geist', 'Helvetica Neue', Arial, sans-serif" }}
+              >
+                Ramdas Hembram
+              </span>
+            }
+            items={navItems}
+          />
         </div>
       </header>
 

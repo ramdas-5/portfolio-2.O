@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import KineticGrid from '../components/bg.tsx'
-import GooeyNav from '../components/GooeyNav.tsx'
+import { LiquidGlassNavbar } from '../components/LiquidGlassNavbar.tsx'
 import HalftoneWordmarkFooter from '../components/hatftone-wordmark-footer.tsx'
 import TargetCursor from '../components/targetcursor.tsx'
 import { usePathname } from '../lib/router.js'
@@ -44,75 +44,31 @@ const FOOTER_COLUMNS = [
  */
 export function BlogShell({ children, title }) {
   const pathname = usePathname()
-  const [scrolled, setScrolled] = useState(false)
-  const activeIndex = pathname.startsWith('/admin') ? 2 : pathname.startsWith('/blog') ? 1 : 0
+  const activeHref = pathname.startsWith('/blog') ? '/blog' : '/'
 
   useEffect(() => {
     document.title = title ? `${title} — Ramdas Hembram` : 'Blog — Ramdas Hembram'
   }, [title])
 
-  // Same behaviour as the portfolio header: transparent at the top, then a
-  // blurred dark bar with a soft shadow once the page scrolls.
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20)
-    handleScroll()
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
-
   return (
     <div className="min-h-screen text-[#f1efea]">
-      <header
-        className={`sticky top-0 z-30 border-b transition-colors duration-300 ease-in-out ${
-          scrolled
-            ? 'border-white/[0.08] bg-[#111110]/80 shadow-[0_8px_32px_rgba(0,0,0,0.5)] backdrop-blur-md'
-            : 'border-transparent bg-transparent'
-        }`}
-      >
-        <div className="mx-auto flex h-20 w-full max-w-5xl items-center justify-between gap-4 px-6">
-          <a
-            href="/"
-            className="text-[15px] font-semibold tracking-[-0.01em] text-[#f1efea] transition-opacity hover:opacity-80"
-          >
-            Ramdas Hembram
-            <span className="ml-1.5 hidden font-normal text-white/35 sm:inline">
-              / blog
-            </span>
-          </a>
-
-          {/* Same gooey pill nav as the main page. Below sm the framed pill
-              would crowd the brand, so phones get plain links instead. */}
-          <div className="hidden sm:block">
-            <GooeyNav
-              items={NAV_ITEMS}
-              activeIndex={activeIndex}
-              theme="dark"
-              size="sm"
-              frame
-              particleCount={15}
-              spread={56}
-              animationTime={600}
-              timeVariance={300}
-              gooeyness={0.5}
-              wobble={0.5}
-              hoverEffect
-            />
-          </div>
-          <nav className="flex items-center gap-4 text-sm sm:hidden">
-            {NAV_ITEMS.map((item, index) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className={
-                  index === activeIndex
-                    ? 'text-white'
-                    : 'text-white/55 transition-colors hover:text-white'
-                }
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
+      <header className="sticky top-0 z-30">
+        <div className="mx-auto flex h-20 w-full max-w-5xl items-center px-6">
+          <LiquidGlassNavbar
+            embedded
+            theme="dark"
+            logoHref="/"
+            activeHref={activeHref}
+            logo={
+              <span className="text-[15px] font-semibold tracking-[-0.01em]">
+                Ramdas Hembram
+                <span className="ml-1.5 hidden font-normal text-white/35 sm:inline">
+                  / blog
+                </span>
+              </span>
+            }
+            items={NAV_ITEMS}
+          />
         </div>
       </header>
 
