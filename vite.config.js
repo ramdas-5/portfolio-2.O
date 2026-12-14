@@ -11,6 +11,8 @@ import posts from './api/posts.js'
 import postById from './api/posts/[id].js'
 import imageById from './api/images/[id].js'
 import upload from './api/upload.js'
+import sitemap from './api/sitemap.js'
+import robots from './api/robots.js'
 
 // The same handlers Vercel deploys under /api run inside the Vite dev server,
 // so `npm run dev` needs no second process. Production uses the /api folder.
@@ -31,7 +33,12 @@ function blogApi() {
         } catch {
           return next()
         }
-        if (!url.pathname.startsWith('/api/')) return next()
+        if (
+          !url.pathname.startsWith('/api/') &&
+          url.pathname !== '/sitemap.xml' &&
+          url.pathname !== '/robots.txt'
+        )
+          return next()
 
         const route = matchApiRoute(url.pathname)
         if (!route) {
@@ -66,6 +73,8 @@ function matchApiRoute(pathname) {
     '/api/posts': posts,
     '/api/posts/': posts,
     '/api/upload': upload,
+    '/sitemap.xml': sitemap,
+    '/robots.txt': robots,
   }
   if (exact[pathname]) return { handler: exact[pathname], params: {} }
 
