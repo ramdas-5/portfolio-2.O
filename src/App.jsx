@@ -551,28 +551,31 @@ function App() {
         <div className="pointer-events-none absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#161618] to-transparent" />
       </section>
 
+      <div className="flex justify-center px-6 pt-20 md:pt-28">
+        <SplitText
+          text="Full Stack Web Dev"
+          tag="h3"
+          className="about-role-text font-semibold leading-[1.05] text-white"
+          splitType="chars"
+          effect="rise"
+          staggerFrom="center"
+          textAlign="center"
+          trigger="view"
+          hoverEffect="lift"
+          delay={45}
+          duration={1.1}
+        />
+      </div>
+
       <section id="about" className="px-6 py-24 md:pl-24 md:pr-10 md:py-32">
         <div className="flex flex-col items-center gap-12 md:flex-row md:gap-16">
           <div className="flex-1">
             <TextReveal
-              text="About"
+              text="Who I Am"
               as="h2"
               color="#f1efea"
-              fontSize="clamp(1.5rem, 5.8vw, 5rem)"
+              fontSize="clamp(1.5rem, 14.5vw, 5rem)"
               className="mb-[clamp(2.5rem,6vw,6rem)]"
-            />
-            <SplitText
-              text="Full Stack Web Dev"
-              tag="h3"
-              className="about-role-text mb-4 font-semibold leading-[1.05] text-white"
-              splitType="chars"
-              effect="rise"
-              staggerFrom="center"
-              textAlign="left"
-              trigger="view"
-              hoverEffect="lift"
-              delay={45}
-              duration={1.1}
             />
             <TextGradientScroll
               text="Detail-oriented Computer Science student with a strong foundation in data accuracy and process management. Experienced in data handling, quality assurance, and systematic documentation from data annotation and fullstack development projects. Possesses excellent communication skills and a keen eye for detail, aiming to contribute to efficient back-office operations while leveraging technical proficiency in modern software tools."
@@ -593,10 +596,10 @@ function App() {
       <section id="skill" className="px-6 py-24 md:pl-24 md:pr-10 md:py-32">
         <span id="skills" className="sr-only" />
         <TextReveal
-          text="Skills"
+          text="Tech Arsenal"
           as="h2"
           color="#f1efea"
-          fontSize="clamp(1.5rem, 20.5vw, 5rem)"
+          fontSize="clamp(1.5rem, 10.5vw, 5rem)"
           className="mb-14"
         />
         <div className="grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-2 lg:grid-cols-3">
@@ -684,10 +687,10 @@ function App() {
     <section id="projects" className="relative z-10 py-24 md:py-32">
       <div className="px-6 md:pl-24 md:pr-10">
         <TextReveal
-          text="Project"
+          text="Things I Built"
           as="h2"
           color="#f1efea"
-          fontSize="clamp(1.5rem, 15.8vw, 5rem)"
+          fontSize="clamp(1.5rem, 9vw, 5rem)"
           className="mb-14"
         />
       </div>
@@ -724,10 +727,10 @@ function App() {
     <section id="education" className="relative z-10 py-24 md:py-32">
       <div className="px-6 md:pl-24 md:pr-10">
         <TextReveal
-          text="Education"
+          text="Degree Dungeon"
           as="h2"
           color="#f1efea"
-          fontSize="clamp(1.5rem, 12.2vw, 5rem)"
+          fontSize="clamp(1.5rem, 9vw, 5rem)"
           className="mb-14"
         />
       </div>
@@ -763,7 +766,7 @@ function App() {
     <section id="soft-skills" className="relative z-10 py-24 md:py-32">
       <div className="px-6 md:pl-24 md:pr-10">
         <TextReveal
-          text="Soft Skills"
+          text="Beyond Code"
           as="h2"
           color="#f1efea"
           fontSize="clamp(1.5rem, 11.5vw, 5rem)"
@@ -815,10 +818,10 @@ function App() {
         on any window narrower than ~1265px. */}
     <section id="experience" className="relative z-10 px-6 py-24 md:pl-24 md:pr-10 md:py-32">
       <TextReveal
-        text="Professional Experience"
+        text="Work Chronicles"
         as="h2"
         color="#f1efea"
-        fontSize="clamp(1.15rem, 5.7vw, 5rem)"
+        fontSize="clamp(1.15rem, 8.4vw, 5rem)"
         className="mb-14"
       />
       <MacbookExperience>
@@ -909,10 +912,10 @@ function App() {
       <span id="certifications" className="sr-only" />
       <div className="px-6 md:pl-24 md:pr-10">
         <TextReveal
-          text="Certification & Resume"
+          text="Trophy Shelf"
           as="h2"
           color="#f1efea"
-          fontSize="clamp(1.15rem, 5.7vw, 5rem)"
+          fontSize="clamp(1.15rem, 10.5vw, 5rem)"
           className="mb-14"
         />
       </div>
