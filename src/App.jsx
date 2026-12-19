@@ -14,6 +14,8 @@ import LogoLoop from './components/logoloop.tsx'
 import ScrollStack, { ScrollStackItem } from './components/ScrollStack.tsx'
 import SpotlightCard from './components/spotlight-card.tsx'
 import Timeline from './components/timeline.tsx'
+import TimelineMobile from './components/timeline-mobile.tsx'
+import CertificationsMobile from './components/certifications-mobile.tsx'
 import FlowingMenu from './components/FlowingMenu.tsx'
 import BeamBorder from './components/border-beam.tsx'
 import Lanyard from './components/Lanyard.tsx'
@@ -391,8 +393,39 @@ const certifications = [
   },
 ]
 
+// Track the viewport width so components with fixed pixel layouts (the
+// certification BounceCards, the About portrait) can adapt on phones.
+function useViewportWidth() {
+  const [width, setWidth] = useState(() => (typeof window === 'undefined' ? 1280 : window.innerWidth))
+  useEffect(() => {
+    const onResize = () => setWidth(window.innerWidth)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+  return width
+}
+
 function App() {
   const [activeNavIndex, setActiveNavIndex] = useState(0)
+  const viewportWidth = useViewportWidth()
+  // Certification cards: fit the fixed 1000px fan layout into small screens.
+  const certAvail = Math.max(240, Math.min(1000, viewportWidth - 24))
+  const certFit = Math.min(1, certAvail / 1000)
+  const certMobile = viewportWidth < 640
+  const certCardSize = certMobile
+    ? Math.round(Math.min(150, certAvail * 0.36))
+    : Math.round(220 * certFit)
+  const certSpread = certMobile
+    ? Math.round((certAvail - certCardSize) / Math.max(1, certifications.length - 1))
+    : Math.round(120 * certFit)
+  const certBounce = {
+    containerWidth: certAvail,
+    containerHeight: certMobile ? Math.max(220, Math.round(certCardSize * 1.8)) : Math.round(500 * certFit),
+    cardSize: certCardSize,
+    spread: certSpread,
+    arc: certMobile ? 12 : Math.round(20 * certFit),
+    pushDistance: certMobile ? Math.round(certSpread * 0.8) : Math.round(180 * certFit),
+  }
 
   // Track active section in view.
   // A line at 30% of the viewport decides it: the active item is the last
@@ -446,8 +479,8 @@ function App() {
             embedded
             theme="dark"
             widthClass="max-w-6xl"
-            itemsClassName="hidden min-w-0 items-center overflow-x-auto min-[1100px]:flex"
-            menuClassName="min-[1100px]:hidden"
+            itemsClassName="hidden min-w-0 items-center overflow-x-auto lg:flex"
+            menuClassName="lg:hidden"
             logoHref="#home"
             activeHref={navItems[activeNavIndex]?.href}
             ctas={[
@@ -497,7 +530,7 @@ function App() {
           {skillsRowOne.map((skill) => (
             <span
               key={skill}
-              className="mx-6 bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-3xl font-bold tracking-tight text-transparent md:text-5xl"
+              className="mx-4 sm:mx-6 bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-2xl sm:text-3xl font-bold tracking-tight text-transparent md:text-4xl lg:text-5xl"
             >
               {skill}
             </span>
@@ -507,7 +540,7 @@ function App() {
           {skillsRowTwo.map((skill) => (
             <span
               key={skill}
-              className="mx-6 bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-3xl font-bold tracking-tight text-transparent md:text-5xl"
+              className="mx-4 sm:mx-6 bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-2xl sm:text-3xl font-bold tracking-tight text-transparent md:text-4xl lg:text-5xl"
             >
               {skill}
             </span>
@@ -549,7 +582,7 @@ function App() {
             />
           </div>
 
-          <div className="cursor-target h-[460px] w-[340px] shrink-0 sm:h-[480px] sm:w-[380px] md:mt-32" data-cursor-label="About">
+          <div className="cursor-target shrink-0 h-[420px] w-[85vw] max-w-[340px] sm:h-[480px] sm:w-[380px] sm:max-w-none md:h-[520px] md:w-[420px] md:mt-32 max-h-[80vh]" data-cursor-label="About">
             <InteractiveTiltCard
               image={{ src: aboutImage, alt: 'Ramdas Hembram' }}
             />
@@ -566,7 +599,7 @@ function App() {
           fontSize="clamp(1.5rem, 20.5vw, 5rem)"
           className="mb-14"
         />
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-2 lg:grid-cols-3">
           {skillCategories.map(({ id, title, icon, skills }) => (
             <SpecularButton
               key={id}
@@ -587,21 +620,21 @@ function App() {
                 flexDirection: 'column',
                 alignItems: 'stretch',
                 justifyContent: 'flex-start',
-                padding: '1.25rem',
+                padding: '1rem',
                 textAlign: 'left',
                 whiteSpace: 'normal',
                 background: 'rgba(18, 17, 24, 0.55)',
               }}
             >
-              <span className="flex h-full w-full flex-col justify-between gap-5">
+              <span className="flex h-full w-full flex-col justify-between gap-4 sm:gap-5">
                 <span className="flex items-start justify-between gap-3">
                   <span className="flex max-w-[80%] flex-col items-start gap-2">
                     <span className="h-2.5 w-2.5 rounded-full bg-white/40" />
-                    <span className="text-3xl font-semibold leading-[1.1] tracking-tight text-white">
+                    <span className="text-xl sm:text-2xl md:text-3xl font-semibold leading-[1.1] tracking-tight text-white">
                       {title}
                     </span>
                   </span>
-                  <span className="text-3xl text-white/90 [&_svg]:h-7 [&_svg]:w-7">
+                  <span className="text-xl sm:text-2xl md:text-3xl text-white/90 [&_svg]:h-6 sm:[&_svg]:h-7 sm:[&_svg]:w-7">
                     {icon}
                   </span>
                 </span>
@@ -610,7 +643,7 @@ function App() {
                   {skills.map((skill) => (
                     <span
                       key={skill}
-                      className="rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-base font-semibold leading-tight tracking-wide text-white/90 backdrop-blur-sm"
+                      className="rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-sm sm:text-base font-semibold leading-tight tracking-wide text-white/90 backdrop-blur-sm"
                     >
                       {skill}
                     </span>
@@ -633,6 +666,11 @@ function App() {
           hoverSpeed={0}
           scaleOnHover
           ariaLabel="Technologies I work with"
+          style={{
+            '--logoloop-logoHeight': '44px',
+            '--logoloop-gap': '52px',
+          }}
+          className="[--logoloop-logoHeight:44px] [--logoloop-gap:52px] sm:[--logoloop-logoHeight:36px] sm:[--logoloop-gap:40px] md:[--logoloop-logoHeight:44px] md:[--logoloop-gap:52px]"
         />
       </section>
 
@@ -672,6 +710,7 @@ function App() {
               boxShadow: 'none',
               color: '#f1efea',
             }}
+            className="sm:min-h-[280px] md:min-h-[320px]"
           >
             <SpotlightCard item={project} />
           </ScrollStackItem>
@@ -692,16 +731,29 @@ function App() {
           className="mb-14"
         />
       </div>
-      <Timeline
-        items={educationTimeline}
-        title="Academic Journey"
-        periodLabel="2022 — Present"
-        textColor="#f1efea"
-        mutedTextColor="rgba(241, 239, 234, 0.55)"
-        backgroundColor="transparent"
-        imageUrl={stagePortrait}
-        imageAlt="Ramdas Hembram"
-      />
+      {viewportWidth < 768 ? (
+        <TimelineMobile
+          items={educationTimeline}
+          title="Academic Journey"
+          periodLabel="2022 — Present"
+          textColor="#f1efea"
+          mutedTextColor="rgba(241, 239, 234, 0.55)"
+          activeColor="#ff8a3d"
+          imageUrl={stagePortrait}
+          imageAlt="Ramdas Hembram"
+        />
+      ) : (
+        <Timeline
+          items={educationTimeline}
+          title="Academic Journey"
+          periodLabel="2022 — Present"
+          textColor="#f1efea"
+          mutedTextColor="rgba(241, 239, 234, 0.55)"
+          backgroundColor="transparent"
+          imageUrl={stagePortrait}
+          imageAlt="Ramdas Hembram"
+        />
+      )}
     </section>
 
     {/* Soft Skills — TextReveal heading + FlowingMenu marquee list. Lives at
@@ -723,7 +775,7 @@ function App() {
           Labels stay centred because the row is a centred flex container. */}
       <div
         className="soft-skills-menu relative w-full overflow-hidden"
-        style={{ height: 'clamp(280px, calc(110vw - 90px), 500px)' }}
+        style={{ height: 'clamp(240px, calc(110vw - 90px), 500px)' }}
       >
         <FlowingMenu
           items={softSkillItems}
@@ -825,7 +877,7 @@ function App() {
                     face stays plain (the ReactBits logo/text only ever lived in
                     the component's demo props). Hidden below sm so the text keeps
                     the whole screen-width card on phones. */}
-                <div className="relative hidden h-full shrink-0 sm:block sm:w-[190px] lg:w-[210px]">
+                <div className="relative hidden h-full shrink-0 sm:block sm:w-[160px] md:w-[190px] lg:w-[210px]">
                   <Lanyard
                     frontImage={studioPortrait}
                     backImage={studioPortrait}
@@ -864,27 +916,32 @@ function App() {
           className="mb-14"
         />
       </div>
-      <div className="flex items-center justify-center">
-        <BounceCards
-          images={certifications.map(c => ({ src: c.image, title: c.title }))}
-          containerWidth={1000}
-          containerHeight={500}
-          cardSize={220}
-          spread={120}
-          rotation={12}
-          arc={20}
-          pushDistance={180}
-          hoverScale={1.08}
-          bounciness={0.7}
-          animationDelay={0.3}
-          animationStagger={0.08}
-          borderWidth={4}
-          borderColor="#ffffff"
-          radius={20}
-          shadow
-          enableHover
-        />
-      </div>
+      {certMobile ? (
+        <CertificationsMobile items={certifications} />
+      ) : (
+        <div className="flex items-center justify-center w-full">
+          <BounceCards
+            images={certifications.map(c => ({ src: c.image, title: c.title }))}
+            containerWidth={certBounce.containerWidth}
+            containerHeight={certBounce.containerHeight}
+            cardSize={certBounce.cardSize}
+            spread={certBounce.spread}
+            rotation={12}
+            arc={certBounce.arc}
+            pushDistance={certBounce.pushDistance}
+            hoverScale={1.08}
+            bounciness={0.7}
+            animationDelay={0.3}
+            animationStagger={0.08}
+            borderWidth={4}
+            borderColor="#ffffff"
+            radius={20}
+            shadow
+            enableHover
+            className="w-full max-w-[1000px] sm:max-w-[900px] md:max-w-[1000px]"
+          />
+        </div>
+      )}
     </section>
 
     {/* Contact lives on its own page (/contact) now; the navbar Blog/Contact

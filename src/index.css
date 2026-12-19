@@ -26,6 +26,13 @@ html.lenis body {
   overflow: hidden;
 }
 
+/* Safety net: no element may create sideways scroll on small screens.
+   `clip` (not `hidden`) keeps position: sticky working. */
+html,
+body {
+  overflow-x: clip;
+}
+
 /* Hide the page scrollbar (scrolling still works via wheel / touch / keys) */
 html {
   scrollbar-width: none; /* Firefox */
@@ -107,6 +114,13 @@ html::-webkit-scrollbar {
   /* Pulled left of the About column on purpose — scaled with the viewport
      so the offset grows on wider screens (final tuned value). */
   margin-left: clamp(-380px, -18vw, 0px);
+}
+
+/* On phones the negative offset would push the heading off the left edge. */
+@media (max-width: 767px) {
+  .about-role-text {
+    margin-left: 0;
+  }
 }
 
 /* This FlowingMenu instance renders labels only — no row indices, meta, or

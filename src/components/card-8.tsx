@@ -84,7 +84,8 @@ const ArticleCard = React.forwardRef<HTMLDivElement, ArticleCardProps>(
         viewport={{ once: true, amount: 0.15 }}
         transition={{ duration: 0.45, ease: 'easeOut' }}
         className={cn(
-          'group flex w-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-md transition-colors duration-300 hover:border-white/25 hover:bg-white/[0.05] md:flex-row',
+          'group flex w-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-md transition-colors duration-300 hover:border-white/25 hover:bg-white/[0.05]',
+          featured ? 'flex-col' : 'md:flex-row',
           className
         )}
         {...props}
@@ -93,13 +94,15 @@ const ArticleCard = React.forwardRef<HTMLDivElement, ArticleCardProps>(
         <div
           className={cn(
             'relative w-full shrink-0 overflow-hidden bg-gradient-to-br from-white/10 to-white/[0.02]',
-            featured ? 'md:w-1/2 md:self-start' : 'md:w-2/5'
+            featured ? 'w-full' : 'md:w-2/5'
           )}
         >
           <div
             className={cn(
               'relative aspect-[16/9] w-full md:aspect-auto md:h-full',
-              featured ? 'aspect-[4/3] md:h-[30rem]' : 'md:min-h-[16rem]'
+              featured
+                ? 'aspect-[4/3] max-h-[440px] w-full md:aspect-[16/9] md:max-h-[520px]'
+                : 'md:min-h-[16rem]'
             )}
           >
             {current ? (

@@ -129,6 +129,8 @@ const cardCorner = (dy: number, theta: number, s: number) => {
 };
 
 const CARD_HALF_H = DISPLAY_H / 2; // 208
+// Projected Y of the card center (relative to box center) when it is straight.
+const CARD_CENTER_END_Y = cardCorner(0, CARD_THETA_END, CARD_END_SCALE).Y;
 
 // Projected bounds of everything that can stick out.
 const ys = [
@@ -169,9 +171,12 @@ export const MacbookExperience = ({
   });
 
   const [stageScale, setStageScale] = useState(0.85);
+  const [isMobile, setIsMobile] = useState(false);
   useEffect(() => {
-    const compute = () =>
+    const compute = () => {
+      setIsMobile(window.innerWidth < 768);
       setStageScale(stageScaleFor(window.innerWidth, window.innerHeight));
+    };
     compute();
     window.addEventListener("resize", compute);
     return () => window.removeEventListener("resize", compute);
@@ -197,11 +202,32 @@ export const MacbookExperience = ({
     [0, EXIT_UP],
   );
 
+  // The stage is centered on the laptop + card bounds, which puts the straight
+  // card above the middle. Slide the whole stage so the card center sits in
+  // the middle of the screen when the card is straight.
+  const stageShiftEnd = stageScale * (CENTER_OFFSET - CARD_CENTER_END_Y);
+  const stageShift = useTransform(
+    scrollYProgress,
+    [0, MOTION_START, MOTION_END, 1],
+    [0, 0, stageShiftEnd, stageShiftEnd],
+  );
+
+  // On phones the 3D laptop shrinks the card down to a few pixels of text, so
+  // show the experience card directly at readable size instead.
+  if (isMobile) {
+    return (
+      <div ref={ref} className="relative w-full">
+        {children}
+      </div>
+    );
+  }
+
   return (
     <div ref={ref} className="relative h-[200vh]">
       <div className="sticky top-0 flex h-screen items-center justify-center overflow-hidden">
         {/* 2D fit layer: perspective lives here; scale + shift center the
             projected image inside the viewport. */}
+        <motion.div style={{ y: stageShift }}>
         <div
           className="relative [perspective:3000px]"
           style={{
@@ -285,6 +311,7 @@ export const MacbookExperience = ({
             {children}
           </motion.div>
         </div>
+        </motion.div>
       </div>
     </div>
   );

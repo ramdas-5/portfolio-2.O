@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 
 const cn = (...c: Array<string | false | null | undefined>) => c.filter(Boolean).join(" ");
@@ -98,8 +98,8 @@ export function LiquidGlassNavbar({
   embedded = false,
   theme = "light",
   widthClass = "max-w-3xl",
-  itemsClassName = "hidden min-w-0 items-center overflow-x-auto md:flex",
-  menuClassName = "md:hidden",
+  itemsClassName = "hidden min-w-0 items-center overflow-x-auto lg:flex",
+  menuClassName = "lg:hidden",
   logoHref = "#top",
   activeHref,
 }: LiquidGlassNavbarProps) {
@@ -109,6 +109,39 @@ export function LiquidGlassNavbar({
   const t = THEME[theme];
   const actions = ctas ?? (cta ? [cta] : []);
 
+  // Lock page scroll and close on Escape while the mobile menu is open.
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsOpen(false);
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [isOpen]);
+
+  // Blurred backdrop behind the open mobile menu. Fades in on open and out on close.
+  const backdrop = (
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          key="menu-backdrop"
+          aria-hidden
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25, ease: "easeOut" }}
+          onClick={() => setIsOpen(false)}
+          className={cn("fixed inset-0 z-40 bg-black/50 backdrop-blur-md", menuClassName)}
+        />
+      )}
+    </AnimatePresence>
+  );
+
   const nav = (
     <motion.nav
       aria-label="Main"
@@ -116,7 +149,7 @@ export function LiquidGlassNavbar({
       animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
       transition={SPRING_SOFT}
       className={cn(
-        "relative mx-auto w-full overflow-hidden rounded-[2rem] border backdrop-blur-2xl backdrop-saturate-200",
+        "relative z-50 mx-auto w-full rounded-[2rem] border backdrop-blur-2xl backdrop-saturate-200",
         widthClass,
         t.surface,
         embedded && className,
@@ -157,7 +190,7 @@ export function LiquidGlassNavbar({
             <a
               key={action.label}
               href={action.href}
-              className={cn("hidden h-9 items-center rounded-full px-4 text-sm font-semibold transition-colors md:inline-flex", t.cta)}
+              className={cn("hidden h-9 items-center rounded-full px-4 text-sm font-semibold transition-colors lg:inline-flex", t.cta)}
             >
               {action.label}
             </a>
@@ -180,32 +213,35 @@ export function LiquidGlassNavbar({
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={SPRING_SOFT}
-            className={cn("overflow-hidden", menuClassName)}
+            className={cn("absolute left-0 right-0 top-full z-50 mt-2", menuClassName)}
+            style={{ minWidth: '100%' }}
           >
-            <ul className="flex flex-col gap-1 px-3 pt-1 pb-3">
-              {items.map((item, index) => (
-                <motion.li key={item.label} {...riseIn(index, 0.08)}>
-                  <a
-                    href={item.href}
-                    onClick={() => setIsOpen(false)}
-                    className={cn("flex h-12 items-center rounded-2xl px-4 text-lg font-medium transition-colors", t.menuItem)}
-                  >
-                    {item.label}
-                  </a>
-                </motion.li>
-              ))}
-              {actions.map((action, actionIndex) => (
-                <motion.li key={action.label} {...riseIn(items.length + actionIndex, 0.08)} className="pt-1">
-                  <a
-                    href={action.href}
-                    onClick={() => setIsOpen(false)}
-                    className={cn("flex h-12 w-full items-center justify-center rounded-full text-base font-semibold", t.mobileCta)}
-                  >
-                    {action.label}
-                  </a>
-                </motion.li>
-              ))}
-            </ul>
+            <div className={cn("rounded-[2rem] border backdrop-blur-2xl backdrop-saturate-200 p-3", t.surface)}>
+              <ul className="flex flex-col gap-1">
+                {items.map((item, index) => (
+                  <motion.li key={item.label} {...riseIn(index, 0.08)}>
+                    <a
+                      href={item.href}
+                      onClick={() => setIsOpen(false)}
+                      className={cn("flex h-12 items-center rounded-2xl px-4 text-lg font-medium transition-colors", t.menuItem)}
+                    >
+                      {item.label}
+                    </a>
+                  </motion.li>
+                ))}
+                {actions.map((action, actionIndex) => (
+                  <motion.li key={action.label} {...riseIn(items.length + actionIndex, 0.08)} className="pt-1">
+                    <a
+                      href={action.href}
+                      onClick={() => setIsOpen(false)}
+                      className={cn("flex h-12 w-full items-center justify-center rounded-full text-base font-semibold", t.mobileCta)}
+                    >
+                      {action.label}
+                    </a>
+                  </motion.li>
+                ))}
+              </ul>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -213,11 +249,17 @@ export function LiquidGlassNavbar({
   );
 
   if (embedded) {
-    return <MotionConfig reducedMotion="user">{nav}</MotionConfig>;
+    return (
+      <MotionConfig reducedMotion="user">
+        {backdrop}
+        {nav}
+      </MotionConfig>
+    );
   }
 
   return (
     <MotionConfig reducedMotion="user">
+      {backdrop}
       <header className={cn("fixed inset-x-0 top-4 z-50 flex justify-center px-3", className)}>
         {nav}
       </header>
