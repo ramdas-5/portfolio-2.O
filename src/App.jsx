@@ -57,8 +57,8 @@ import {
   TestTube,
   PenTool,
   Rocket,
-  ChefHat,
-  Server,
+  TrainFront,
+  Landmark,
 } from 'lucide-react'
 import {
   SiHtml5,
@@ -289,6 +289,32 @@ const stackLogos = [
 
 const projects = [
   {
+    title: 'Railvyn',
+    subtitle: 'Every journey. Precisely placed.',
+    description:
+      'A database-first, journey-aware railway seat allocation system built with Next.js and PostgreSQL. It sells a berth for exactly the leg you travel, releases it the moment you alight, and protects every allocation with PostgreSQL segment claims — so a seat can be resold on adjacent legs but never double-booked on the same stretch.',
+    tags: ['Next.js', 'React', 'TypeScript', 'PostgreSQL', 'Better Auth', 'Tailwind CSS'],
+    accent: '#2dd4bf',
+    icon: <TrainFront size={64} strokeWidth={1.5} />,
+    links: [
+      { label: 'Live', href: 'https://railvyn.vercel.app/' },
+      { label: 'GitHub', href: 'https://github.com/ramdas-5/railvyn' },
+    ],
+  },
+  {
+    title: 'Avarice 2.0',
+    subtitle: 'Banking Management System',
+    description:
+      'A production-oriented, role-aware banking console built with FastAPI, async SQLAlchemy, PostgreSQL and React. Covers accounts, deposits, withdrawals, transfers, approvals, reversals, loans, cards, term deposits, analytics and audit logs — with an immutable ledger, Decimal money precision and enforced RBAC.',
+    tags: ['FastAPI', 'PostgreSQL', 'React', 'TypeScript', 'SQLAlchemy', 'Tailwind CSS'],
+    accent: '#f37021',
+    icon: <Landmark size={64} strokeWidth={1.5} />,
+    links: [
+      { label: 'Live', href: 'https://avarice-six.vercel.app/' },
+      { label: 'GitHub', href: 'https://github.com/ramdas-5/Avarice' },
+    ],
+  },
+  {
     title: 'Fleetra',
     subtitle: 'Smart Bus & Transport Management System',
     description:
@@ -301,29 +327,6 @@ const projects = [
       { label: 'Live', href: 'https://fleetra.xo.je' },
       { label: 'GitHub', href: 'https://github.com/ramdas-5/Fleetra' },
     ],
-  },
-  {
-    title: 'Yumlytic',
-    subtitle: 'Recipe Discovery App',
-    description:
-      'Built with MERN stack featuring user authentication, structured MongoDB database, and backend API integration.',
-    tags: ['React', 'Node.js', 'MongoDB', 'Express'],
-    accent: '#ffa94d',
-    icon: <ChefHat size={64} strokeWidth={1.5} />,
-    links: [
-      { label: 'Live', href: 'https://recipe-finder-1-8z3b.onrender.com/' },
-      { label: 'GitHub', href: 'https://github.com/ramdas-5/Yumlytic' },
-    ],
-  },
-  {
-    title: 'File Server',
-    subtitle: 'Management System',
-    description:
-      'Java-based file management system with REST API structure, upload, view & download capabilities.',
-    tags: ['Java', 'REST API', 'File System'],
-    accent: '#b197fc',
-    icon: <Server size={64} strokeWidth={1.5} />,
-    links: [{ label: 'GitHub', href: 'https://github.com/ramdas-5/File-Server' }],
   },
 ]
 

@@ -288,7 +288,7 @@ The build output is static HTML/CSS/JS in the `dist/` folder, so it can be hoste
 | `home` | Welcome / Ramdas Hembram portfolio | 3D liquid sculpture hero with brand intro |
 | `about` | About | Full-stack web developer bio with tilt card portrait |
 | `skill` | Skills | Categorized skill cards (Core Languages, Frameworks, Databases, DevOps, etc.) |
-| `projects` | Project | ScrollStack spotlight cards for Fleetra, Yumlytic, File Server |
+| `projects` | Project | ScrollStack spotlight cards for Railvyn, Avarice 2.0, Fleetra |
 | `education` | Education | Academic timeline (Secondary → Diploma → B.Tech) |
 | `soft-skills` | Soft Skills | FlowingMenu marquee list |
 | `experience` | Professional Experience | MacBook 3D experience card (Data Annotator at Pripton Innovation) |
@@ -343,22 +343,23 @@ Docker, Kubernetes, Git, GitHub, GitHub Actions
 
 ## 📂 Projects featured
 
+### Railvyn — Journey-Aware Railway Seat Allocation
+Database-first railway coach and journey-aware seat allocation system built with Next.js, React, TypeScript, PostgreSQL, Better Auth and Tailwind CSS. Sells a berth for exactly the leg travelled and protects every allocation with PostgreSQL segment claims, so seats can be resold on adjacent legs but never double-booked on the same stretch.
+- **Tags:** Next.js, React, TypeScript, PostgreSQL, Better Auth, Tailwind CSS
+- **Live:** https://railvyn.vercel.app/
+- **GitHub:** https://github.com/ramdas-5/railvyn
+
+### Avarice 2.0 — Banking Management System
+Production-oriented, role-aware banking console with a FastAPI + async SQLAlchemy + PostgreSQL backend and a React + TypeScript frontend. Covers accounts, ledger deposits/withdrawals/transfers, approvals, reversals, loans, cards, term deposits, analytics, audit logs and settings with immutable ledger entries and enforced RBAC.
+- **Tags:** FastAPI, PostgreSQL, React, TypeScript, SQLAlchemy, Tailwind CSS
+- **Live:** https://avarice-six.vercel.app/
+- **GitHub:** https://github.com/ramdas-5/Avarice
+
 ### Fleetra — Smart Bus & Transport Management System
 Professional transport operations platform built with pure PHP, MySQL, Bootstrap 5, and vanilla JavaScript. No frameworks, no build step — runs directly on XAMPP.
 - **Tags:** PHP, MySQL, Bootstrap 5, JavaScript
 - **Live:** https://fleetra.xo.je
 - **GitHub:** https://github.com/ramdas-5/Fleetra
-
-### Yumlytic — Recipe Discovery App
-MERN stack recipe app featuring user authentication, structured MongoDB database, and backend API integration.
-- **Tags:** React, Node.js, MongoDB, Express
-- **Live:** https://recipe-finder-1-8z3b.onrender.com/
-- **GitHub:** https://github.com/ramdas-5/Yumlytic
-
-### File Server — Management System
-Java-based file management system with REST API structure, upload, view & download capabilities.
-- **Tags:** Java, REST API, File System
-- **GitHub:** https://github.com/ramdas-5/File-Server
 
 ---
 
