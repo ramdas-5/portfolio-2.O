@@ -28,6 +28,7 @@ import aboutImage from './components/assest/about-side-image.png'
 import studioPortrait from './components/assest/Studio Portrait of a Bearded Man.png'
 import stagePortrait from './components/assest/Confident South Asian Portrait on Stage.png'
 import fleetraLogo from './components/assest/fleetralogo.png'
+import avariceLogo from './components/assest/avarice_logo_png.png'
 import mernCert from './components/assest/Mern.png'
 import advancedPythonCert from './components/assest/Advance_Python.png'
 import networkingCert from './components/assest/Networking_Basics.png'
@@ -58,7 +59,6 @@ import {
   PenTool,
   Rocket,
   TrainFront,
-  Landmark,
 } from 'lucide-react'
 import {
   SiHtml5,
@@ -308,7 +308,8 @@ const projects = [
       'A production-oriented, role-aware banking console built with FastAPI, async SQLAlchemy, PostgreSQL and React. Covers accounts, deposits, withdrawals, transfers, approvals, reversals, loans, cards, term deposits, analytics and audit logs — with an immutable ledger, Decimal money precision and enforced RBAC.',
     tags: ['FastAPI', 'PostgreSQL', 'React', 'TypeScript', 'SQLAlchemy', 'Tailwind CSS'],
     accent: '#f37021',
-    icon: <Landmark size={64} strokeWidth={1.5} />,
+    image: avariceLogo,
+    imageFit: 'contain',
     links: [
       { label: 'Live', href: 'https://avarice-six.vercel.app/' },
       { label: 'GitHub', href: 'https://github.com/ramdas-5/Avarice' },
