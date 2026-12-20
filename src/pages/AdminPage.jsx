@@ -16,6 +16,230 @@ const EMPTY = {
 const inputClass =
   'w-full rounded-lg border border-white/10 bg-black/25 px-3 py-2.5 text-sm text-white outline-none transition-colors placeholder:text-white/25 focus:border-white/30'
 
+function formatDateTime(value) {
+  if (!value) return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  return date.toLocaleString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  })
+}
+
+function formatLocation(visit) {
+  const parts = [visit.city, visit.region, visit.country].filter(Boolean)
+  return parts.length ? parts.join(', ') : '—'
+}
+
+function VisitorsPanel({ visits, stats, devices, pages, loading, error }) {
+  const cards = [
+    { label: 'Total visits', value: stats?.total ?? 0 },
+    { label: 'Unique visitors', value: stats?.unique_visitors ?? 0 },
+    { label: 'Last 24 hours', value: stats?.last_24h ?? 0 },
+    { label: 'Unique (24h)', value: stats?.unique_24h ?? 0 },
+  ]
+  const maxDeviceCount = Math.max(1, ...devices.map((item) => Number(item.count) || 0))
+
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {cards.map((card) => (
+          <div
+            key={card.label}
+            className="rounded-2xl border border-white/10 bg-white/[0.02] p-4"
+          >
+            <p className="text-[10px] uppercase tracking-[0.16em] text-white/35">
+              {card.label}
+            </p>
+            <p className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-white">
+              {Number(card.value || 0).toLocaleString('en-IN')}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {(devices.length > 0 || pages.length > 0) && (
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+            <p className="text-[10px] uppercase tracking-[0.16em] text-white/35">
+              Devices
+            </p>
+            <div className="mt-3 space-y-2.5">
+              {devices.length === 0 ? (
+                <p className="text-xs text-white/35">No data yet.</p>
+              ) : (
+                devices.map((item) => (
+                  <div key={item.device_type} className="flex items-center gap-3">
+                    <span className="w-16 shrink-0 text-xs text-white/65">
+                      {item.device_type}
+                    </span>
+                    <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/5">
+                      <span
+                        className="block h-full rounded-full bg-[#f1efea]/70"
+                        style={{
+                          width: `${Math.max(6, Math.round((Number(item.count) / maxDeviceCount) * 100))}%`,
+                        }}
+                      />
+                    </span>
+                    <span className="w-8 text-right text-xs tabular-nums text-white/45">
+                      {item.count}
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+            <p className="text-[10px] uppercase tracking-[0.16em] text-white/35">
+              Top pages
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {pages.length === 0 ? (
+                <p className="text-xs text-white/35">No data yet.</p>
+              ) : (
+                pages.map((item) => (
+                  <span
+                    key={item.path}
+                    className="rounded-full border border-white/10 bg-black/20 px-3 py-1 text-xs text-white/60"
+                  >
+                    <span className="font-mono">{item.path}</span>
+                    <span className="ml-1.5 text-white/35">×{item.count}</span>
+                  </span>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {error ? (
+        <p className="rounded-lg border border-red-400/20 bg-red-400/5 px-4 py-2.5 text-sm text-red-200/80">
+          {error}
+        </p>
+      ) : null}
+
+      <div>
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <p className="text-[10px] uppercase tracking-[0.16em] text-white/35">
+            Recent visits {visits.length ? `· ${visits.length}` : ''}
+          </p>
+          {loading ? <span className="text-xs text-white/30">Loading…</span> : null}
+        </div>
+
+        {loading && visits.length === 0 ? (
+          <div className="space-y-3">
+            {[0, 1, 2, 3].map((item) => (
+              <div
+                key={item}
+                className="h-16 animate-pulse rounded-xl border border-white/5 bg-white/[0.03]"
+              />
+            ))}
+          </div>
+        ) : visits.length === 0 ? (
+          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-10 text-center">
+            <p className="text-lg font-medium text-white/80">No visits recorded yet</p>
+            <p className="mt-2 text-sm text-white/40">
+              Open the site in a browser and this panel will show the device,
+              IP address, approximate location and page visited.
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.02]">
+            <table className="w-full min-w-[1020px] text-left text-sm">
+              <thead>
+                <tr className="border-b border-white/10 text-[10px] uppercase tracking-[0.14em] text-white/35">
+                  <th className="px-4 py-3 font-medium">Time</th>
+                  <th className="px-4 py-3 font-medium">IP address</th>
+                  <th className="px-4 py-3 font-medium">Device</th>
+                  <th className="px-4 py-3 font-medium">Location</th>
+                  <th className="px-4 py-3 font-medium">Page</th>
+                  <th className="px-4 py-3 font-medium">Referrer</th>
+                  <th className="px-4 py-3 font-medium">Browser details</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visits.map((visit) => (
+                  <tr
+                    key={visit.id}
+                    className="border-b border-white/5 align-top last:border-0"
+                  >
+                    <td className="whitespace-nowrap px-4 py-3 text-xs text-white/55">
+                      {formatDateTime(visit.created_at)}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3">
+                      <span className="font-mono text-xs text-white/85">
+                        {visit.ip || '—'}
+                      </span>
+                      {visit.is_bot ? (
+                        <span className="ml-2 rounded-full bg-amber-400/10 px-2 py-0.5 text-[10px] uppercase tracking-[0.1em] text-amber-300/80">
+                          Bot
+                        </span>
+                      ) : null}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3">
+                      <p className="text-xs text-white/80">{visit.device_type}</p>
+                      <p className="mt-0.5 text-xs text-white/40">
+                        {visit.browser} · {visit.os}
+                      </p>
+                    </td>
+                    <td className="px-4 py-3 text-xs text-white/65">
+                      {formatLocation(visit)}
+                      {visit.latitude != null && visit.longitude != null ? (
+                        <p className="mt-0.5 font-mono text-[11px] text-white/30">
+                          {Number(visit.latitude).toFixed(2)},{' '}
+                          {Number(visit.longitude).toFixed(2)}
+                        </p>
+                      ) : null}
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className="break-all font-mono text-xs text-white/75">
+                        {visit.path || '/'}
+                      </span>
+                    </td>
+                    <td className="max-w-[180px] px-4 py-3 text-xs text-white/45">
+                      <span className="line-clamp-2 break-all" title={visit.referrer || ''}>
+                        {visit.referrer || 'Direct / none'}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-xs text-white/40">
+                      <p>
+                        {[visit.language, visit.timezone].filter(Boolean).join(' · ') || '—'}
+                      </p>
+                      <p className="mt-0.5">
+                        {[visit.screen, visit.viewport].filter(Boolean).join(' → ') || '—'}
+                      </p>
+                      {visit.user_agent ? (
+                        <p
+                          className="mt-1 line-clamp-2 max-w-[280px] break-all text-[11px] text-white/25"
+                          title={visit.user_agent}
+                        >
+                          {visit.user_agent}
+                        </p>
+                      ) : null}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      <p className="text-xs leading-relaxed text-white/30">
+        Each row is one page view. IP address, user agent and approximate location
+        come from request headers (location is filled by Vercel&apos;s edge geo
+        headers in production). Device type, browser, OS, language, timezone and
+        screen size are derived from the visiting browser. Visitor IDs are
+        anonymous random values kept in localStorage.
+      </p>
+    </div>
+  )
+}
+
 export default function AdminPage() {
   const [checking, setChecking] = useState(true)
   const [authed, setAuthed] = useState(false)
@@ -35,6 +259,33 @@ export default function AdminPage() {
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState('')
   const [uploadError, setUploadError] = useState('')
+
+  const [tab, setTab] = useState('posts')
+  const [visits, setVisits] = useState([])
+  const [visitStats, setVisitStats] = useState(null)
+  const [visitDevices, setVisitDevices] = useState([])
+  const [visitPages, setVisitPages] = useState([])
+  const [loadingVisits, setLoadingVisits] = useState(false)
+  const [visitsError, setVisitsError] = useState('')
+  const [clearingVisits, setClearingVisits] = useState(false)
+
+  const loadVisits = useCallback(async () => {
+    setLoadingVisits(true)
+    setVisitsError('')
+    try {
+      const response = await fetch('/api/visits?limit=200')
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(data.error || 'Could not load visits')
+      setVisits(data.visits || [])
+      setVisitStats(data.stats || null)
+      setVisitDevices(data.devices || [])
+      setVisitPages(data.pages || [])
+    } catch (error) {
+      setVisitsError(error.message)
+    } finally {
+      setLoadingVisits(false)
+    }
+  }, [])
 
   const loadPosts = useCallback(async () => {
     setLoadingPosts(true)
@@ -69,6 +320,31 @@ export default function AdminPage() {
     }
   }, [loadPosts])
 
+  useEffect(() => {
+    if (!authed || tab !== 'visitors') return undefined
+    loadVisits()
+    const timer = window.setInterval(loadVisits, 30000)
+    return () => window.clearInterval(timer)
+  }, [authed, tab, loadVisits])
+
+  async function handleClearVisits() {
+    if (!window.confirm('Clear all recorded visits? This cannot be undone.')) return
+    setClearingVisits(true)
+    setVisitsError('')
+    try {
+      const response = await fetch('/api/visits', { method: 'DELETE' })
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}))
+        throw new Error(data.error || 'Could not clear visits')
+      }
+      await loadVisits()
+    } catch (error) {
+      setVisitsError(error.message)
+    } finally {
+      setClearingVisits(false)
+    }
+  }
+
   async function handleLogin(event) {
     event.preventDefault()
     setLoggingIn(true)
@@ -97,6 +373,9 @@ export default function AdminPage() {
     setPosts([])
     setEditorOpen(false)
     setDraft(EMPTY)
+    setVisits([])
+    setVisitStats(null)
+    setTab('posts')
   }
 
   function openNew() {
@@ -291,14 +570,14 @@ export default function AdminPage() {
 
   return (
     <BlogShell title="Admin — blog">
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-[11px] uppercase tracking-[0.2em] text-white/35">Dashboard</p>
           <h1 className="mt-1 text-3xl font-semibold tracking-[-0.03em] text-white">
-            Your posts
+            {tab === 'visitors' ? 'Website visitors' : 'Your posts'}
           </h1>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={handleLogout}
@@ -306,7 +585,26 @@ export default function AdminPage() {
           >
             Sign out
           </button>
-          {!editorOpen ? (
+          {tab === 'visitors' ? (
+            <>
+              <button
+                type="button"
+                onClick={loadVisits}
+                disabled={loadingVisits}
+                className="rounded-full border border-white/15 px-4 py-2 text-sm text-white/70 transition-colors hover:border-white/30 hover:text-white disabled:opacity-50"
+              >
+                {loadingVisits ? 'Refreshing…' : 'Refresh'}
+              </button>
+              <button
+                type="button"
+                onClick={handleClearVisits}
+                disabled={clearingVisits || visits.length === 0}
+                className="rounded-full border border-red-400/20 px-4 py-2 text-sm text-red-300/70 transition-colors hover:border-red-400/40 hover:text-red-200 disabled:opacity-40"
+              >
+                {clearingVisits ? 'Clearing…' : 'Clear log'}
+              </button>
+            </>
+          ) : !editorOpen ? (
             <button
               type="button"
               onClick={openNew}
@@ -329,13 +627,42 @@ export default function AdminPage() {
         </div>
       </div>
 
+      <div className="mb-8 inline-flex rounded-full border border-white/10 bg-white/[0.02] p-1">
+        {[
+          { id: 'posts', label: 'Posts' },
+          { id: 'visitors', label: 'Visitors' },
+        ].map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setTab(item.id)}
+            className={`rounded-full px-4 py-1.5 text-sm transition-colors ${
+              tab === item.id
+                ? 'bg-[#f1efea] font-semibold text-[#111110]'
+                : 'text-white/50 hover:text-white'
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
       {notice ? (
         <p className="mb-6 rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-white/65">
           {notice}
         </p>
       ) : null}
 
-      {editorOpen ? (
+      {tab === 'visitors' ? (
+        <VisitorsPanel
+          visits={visits}
+          stats={visitStats}
+          devices={visitDevices}
+          pages={visitPages}
+          loading={loadingVisits}
+          error={visitsError}
+        />
+      ) : editorOpen ? (
         <form
           onSubmit={handleSave}
           className="space-y-6 rounded-2xl border border-white/10 bg-white/[0.02] p-6"

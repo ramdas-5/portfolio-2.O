@@ -28,3 +28,32 @@ create table if not exists blog_images (
   size       integer not null,
   created_at timestamptz not null default now()
 );
+
+-- Visitor log for the admin panel: one row per page view, with device
+-- details parsed from the user agent, IP from request headers and
+-- approximate geo from Vercel's edge headers when deployed there.
+create table if not exists site_visits (
+  id          text primary key,
+  visitor_id  text not null default '',
+  ip          text not null default '',
+  user_agent  text not null default '',
+  device_type text not null default 'Unknown',
+  browser     text not null default 'Unknown',
+  os          text not null default 'Unknown',
+  path        text not null default '/',
+  referrer    text not null default '',
+  language    text not null default '',
+  timezone    text not null default '',
+  screen      text not null default '',
+  viewport    text not null default '',
+  country     text not null default '',
+  region      text not null default '',
+  city        text not null default '',
+  latitude    double precision,
+  longitude   double precision,
+  is_bot      boolean not null default false,
+  created_at  timestamptz not null default now()
+);
+
+create index if not exists site_visits_created_idx
+  on site_visits (created_at desc);

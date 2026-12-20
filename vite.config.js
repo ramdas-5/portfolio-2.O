@@ -11,6 +11,8 @@ import posts from './api/posts.js'
 import postById from './api/posts/[id].js'
 import imageById from './api/images/[id].js'
 import upload from './api/upload.js'
+import visit from './api/visit.js'
+import visits from './api/visits.js'
 import sitemap from './api/sitemap.js'
 import robots from './api/robots.js'
 
@@ -73,6 +75,8 @@ function matchApiRoute(pathname) {
     '/api/posts': posts,
     '/api/posts/': posts,
     '/api/upload': upload,
+    '/api/visit': visit,
+    '/api/visits': visits,
     '/sitemap.xml': sitemap,
     '/robots.txt': robots,
   }

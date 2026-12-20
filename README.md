@@ -436,7 +436,19 @@ The site has a private blog backed by **Neon Postgres**, with serverless API rou
 | --- | --- |
 | `/blog` | Public list of published posts |
 | `/blog/:slug` | A single published post |
-| `/admin` | Owner login + create / edit / delete posts |
+| `/admin` | Owner login + posts + visitor log (device, IP, location, page) |
+
+### Visitor log
+
+Every page view is recorded via `POST /api/visit` into the `site_visits` table (created automatically with the other tables). The **Visitors** tab in `/admin` reads it through admin-only `GET /api/visits` and shows:
+
+- IP address and user agent (from request headers)
+- Device type, browser and OS (parsed from the user agent)
+- Approximate city / region / country / coordinates (from Vercel's edge geo headers in production)
+- Page visited, referrer, language, timezone, screen and viewport size
+- Total visits, unique visitors, last 24 hours and device/page breakdowns
+
+`DELETE /api/visits` clears the log. Visitor IDs are anonymous random values kept in `localStorage`; no tracking cookies are set.
 
 ### 1. Create the Neon database
 
