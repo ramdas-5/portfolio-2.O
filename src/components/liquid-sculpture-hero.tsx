@@ -1071,6 +1071,9 @@ export interface SculptureHeroProps {
   /** 1 = default size for the breakpoint. */
   sculptureScale?: number
   mobileSculptureScale?: number
+  /** Image shown at the top of the hero on phones / touch devices instead of the sculpture. */
+  mobileImage?: string
+  mobileImageAlt?: string
   /** Offset in % of the hero width / height. */
   sculptureX?: number
   sculptureY?: number
@@ -1222,6 +1225,15 @@ const CSS = `
 .sh-root[data-touched="1"] .sh-hint{opacity:0}
 @keyframes sh-pulse{0%,100%{transform:scale(.6);opacity:.45}50%{transform:scale(1);opacity:1}}
 .sh-spacer{flex:1 1 auto;min-height:0}
+/* Phones have no sculpture image: shrink the hero to its content so there is
+   no empty gap where the image used to be. */
+.sh-root[data-lite="1"]{height:auto;min-height:0;container-type:inline-size}
+.sh-root[data-lite="1"] .sh-spacer{display:none}
+.sh-root[data-lite="1"] .sh-backdrop{display:none}
+.sh-root[data-lite="1"] .sh-content{padding-top:clamp(28px,6vh,56px)}
+.sh-mobile-media{position:relative;z-index:2;margin:clamp(18px,5cqw,28px) clamp(20px,3.2cqw,48px) 0}
+.sh-mobile-media img{display:block;width:100%;height:min(46svh,380px);object-fit:cover;object-position:50% 22%;border-radius:20px;
+  border:1px solid color-mix(in srgb,var(--sh-fg) 14%,transparent);user-select:none;-webkit-user-drag:none}
 .sh-content{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:end;
   gap:clamp(24px,4cqw,72px);padding:0 clamp(20px,3.2cqw,48px) clamp(28px,3.4cqw,52px)}
 .sh-eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.62;margin:0 0 clamp(14px,1.6cqw,22px);
@@ -1385,6 +1397,8 @@ export default function SculptureHero(props: SculptureHeroProps) {
     loadFonts = true,
     sculptureScale = 1,
     mobileSculptureScale = 1,
+    mobileImage,
+    mobileImageAlt = "",
     sculptureX = 0,
     sculptureY = 0,
     interactive = true,
@@ -1702,7 +1716,12 @@ export default function SculptureHero(props: SculptureHeroProps) {
   const hintText = isTouch ? hintTouch : hint
 
   return (
-    <section ref={rootRef} className={"sh-root" + (className ? " " + className : "")} style={{ ...vars, ...style }}>
+    <section
+      ref={rootRef}
+      className={"sh-root" + (className ? " " + className : "")}
+      data-lite={liteView ? "1" : undefined}
+      style={{ ...vars, ...style }}
+    >
       <style>{CSS}</style>
       {backdropText ? (
         <div ref={backdropRef} className="sh-backdrop" aria-hidden="true">
@@ -1759,6 +1778,12 @@ export default function SculptureHero(props: SculptureHeroProps) {
           )}
         </nav>
       )}
+
+      {liteView && mobileImage ? (
+        <div className="sh-mobile-media">
+          <img src={mobileImage} alt={mobileImageAlt} draggable={false} />
+        </div>
+      ) : null}
 
       {!liteView && interactive && hintText ? (
         <div ref={hintRef} className="sh-hint" aria-hidden="true">

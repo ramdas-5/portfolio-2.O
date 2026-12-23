@@ -522,6 +522,8 @@ function App() {
             primaryCta={null}
             secondaryCta={null}
             backdropText="ramdas"
+            mobileImage={aboutImage}
+            mobileImageAlt="Ramdas Hembram"
             theme="dark"
             background="#111110"
             darkBackground="#111110"
@@ -589,7 +591,7 @@ function App() {
             />
           </div>
 
-          <div className="cursor-target shrink-0 h-[420px] w-[85vw] max-w-[340px] sm:h-[480px] sm:w-[380px] sm:max-w-none md:h-[520px] md:w-[420px] md:mt-32 max-h-[80vh]" data-cursor-label="About">
+          <div className="hidden md:block cursor-target shrink-0 h-[420px] w-[85vw] max-w-[340px] sm:h-[480px] sm:w-[380px] sm:max-w-none md:h-[520px] md:w-[420px] md:mt-32 max-h-[80vh]" data-cursor-label="About">
             <InteractiveTiltCard
               image={{ src: aboutImage, alt: 'Ramdas Hembram' }}
             />
