@@ -113,7 +113,7 @@ const dockItems = [
   { title: 'About', icon: <IconUser className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#about' },
   { title: 'Skills', icon: <IconCode className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#skill' },
   { title: 'Projects', icon: <IconFolder className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#projects' },
-  { title: 'Blog', icon: <FileText className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '/blog' },
+  { title: 'Brain Spill', icon: <FileText className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '/blog' },
   { title: 'Education', icon: <IconSchool className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#education' },
   { title: 'Soft Skills', icon: <IconSparkles className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#soft-skills' },
   { title: 'Experience', icon: <IconBriefcase className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#experience' },
@@ -136,7 +136,7 @@ const footerColumns = [
   {
     title: 'More',
     links: [
-      { label: 'Blog', href: '/blog' },
+      { label: 'Brain Spill', href: '/blog' },
       { label: 'Education', href: '#education' },
       { label: 'Experience', href: '#experience' },
       { label: 'Certifications', href: '#certification' },
@@ -488,7 +488,7 @@ function App() {
             logoHref="#home"
             activeHref={navItems[activeNavIndex]?.href}
             ctas={[
-              { label: 'Blog', href: '/blog' },
+              { label: 'Brain Spill', href: '/blog' },
               { label: 'Contact', href: '/contact' },
             ]}
             logo={
