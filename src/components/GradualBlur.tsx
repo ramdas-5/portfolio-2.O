@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 
 export type GradualBlurPosition = 'top' | 'bottom' | 'left' | 'right';
 export type GradualBlurCurve = 'linear' | 'bezier' | 'ease-in' | 'ease-out' | 'ease-in-out';
@@ -86,6 +86,18 @@ const GradualBlur = ({
   style
 }: GradualBlurProps) => {
   const rootRef = useRef<HTMLDivElement>(null);
+  // Phones skip the stacked backdrop-filter layers (6-16 fixed blurred divs
+  // are very heavy to composite while scrolling); desktop keeps them.
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 768
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const onChange = () => setIsMobile(mq.matches);
+    onChange();
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
   const edge = DIRECTIONS[position] ? position : 'bottom';
   const vertical = edge === 'top' || edge === 'bottom';
 
@@ -237,6 +249,8 @@ const GradualBlur = ({
       root.style.removeProperty('--gradual-blur-hover');
     };
   }, [hoverIntensity]);
+
+  if (isMobile) return null;
 
   const depth = toLength(vertical ? height : (width ?? height));
   const span = vertical && width != null ? toLength(width) : null;

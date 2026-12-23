@@ -208,6 +208,8 @@ export const SpotlightCard = ({ item, radius = 300, className = '', style }: Spo
     };
 
     const onMove = (event: PointerEvent) => {
+      // Touch scrolling over cards must not start the spotlight rAF loop on phones.
+      if (event.pointerType === 'touch') return;
       const box = root.getBoundingClientRect();
       state.tx = event.clientX - box.left;
       state.ty = event.clientY - box.top;

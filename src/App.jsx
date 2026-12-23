@@ -530,7 +530,7 @@ function App() {
         </div>
 
       <section className="relative overflow-hidden py-16">
-        <Marquee pauseOnHover speed="normal">
+        <Marquee pauseOnHover speed="normal" repeat={viewportWidth < 768 ? 2 : 5}>
           {skillsRowOne.map((skill) => (
             <span
               key={skill}
@@ -540,7 +540,7 @@ function App() {
             </span>
           ))}
         </Marquee>
-        <Marquee reverse pauseOnHover speed="normal" className="mt-6">
+        <Marquee reverse pauseOnHover speed="normal" className="mt-6" repeat={viewportWidth < 768 ? 2 : 5}>
           {skillsRowTwo.map((skill) => (
             <span
               key={skill}
@@ -583,7 +583,7 @@ function App() {
             />
             <TextGradientScroll
               text="Detail-oriented Computer Science student with a strong foundation in data accuracy and process management. Experienced in data handling, quality assurance, and systematic documentation from data annotation and fullstack development projects. Possesses excellent communication skills and a keen eye for detail, aiming to contribute to efficient back-office operations while leveraging technical proficiency in modern software tools."
-              type="letter"
+              type={viewportWidth < 768 ? "word" : "letter"}
               textOpacity="soft"
               className="max-w-4xl text-xl leading-relaxed text-gray-200 md:text-2xl"
             />
@@ -650,7 +650,7 @@ function App() {
                   {skills.map((skill) => (
                     <span
                       key={skill}
-                      className="rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-sm sm:text-base font-semibold leading-tight tracking-wide text-white/90 backdrop-blur-sm"
+                      className="rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-sm sm:text-base font-semibold leading-tight tracking-wide text-white/90 sm:backdrop-blur-sm"
                     >
                       {skill}
                     </span>
@@ -662,10 +662,10 @@ function App() {
         </div>
       </section>
 
-      <section className="relative overflow-hidden py-14 text-white [&_svg]:drop-shadow-[0_1px_10px_rgba(255,255,255,0.18)]">
+      <section className="relative overflow-hidden py-14 text-white [&_svg]:drop-shadow-[0_1px_10px_rgba(255,255,255,0.18)] max-md:[&_svg]:drop-shadow-none">
         <LogoLoop
           logos={stackLogos}
-          speed={100}
+          speed={viewportWidth < 768 ? 0 : 100}
           direction="left"
           logoHeight={44}
           gap={52}
@@ -834,7 +834,7 @@ function App() {
              so its beam and box must match the display's size and rounded-lg
              corners exactly. Layout is forced horizontal (the screen is
              landscape); the lanyard hides below sm to keep the row readable. */
-          <BeamBorder key={exp.id} theme="dark" colorVariant="sunset" borderRadius={8} className="h-full">
+          <BeamBorder key={exp.id} theme="dark" colorVariant="sunset" borderRadius={8} className="h-full" active={viewportWidth >= 768}>
             <article
               className="cursor-target h-full rounded-lg p-6 md:p-8"
               style={{
@@ -885,6 +885,7 @@ function App() {
                     the component's demo props). Hidden below sm so the text keeps
                     the whole screen-width card on phones. */}
                 <div className="relative hidden h-full shrink-0 sm:block sm:w-[160px] md:w-[190px] lg:w-[210px]">
+                  {viewportWidth >= 640 && (
                   <Lanyard
                     frontImage={studioPortrait}
                     backImage={studioPortrait}
@@ -901,6 +902,7 @@ function App() {
                     interactive
                     intro
                   />
+                  )}
                 </div>
               </div>
             </article>

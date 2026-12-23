@@ -213,6 +213,11 @@ export default function HalftoneWordmarkFooter({
     if (!ctx) return
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    // Phones: fewer, larger dots at 1x and a single static draw. No pointer
+    // listeners and no animation loop after a touch, which used to keep the
+    // canvas redrawing thousands of dots every frame while scrolling.
+    const coarsePointer = window.matchMedia?.("(pointer: coarse)")?.matches ?? false
+    const lite = coarsePointer || window.innerWidth < 768
     let w = 0
     let h = 0
     let dpr = 1
@@ -234,7 +239,7 @@ export default function HalftoneWordmarkFooter({
       const rect = root.getBoundingClientRect()
       w = Math.max(1, Math.round(rect.width))
       h = Math.max(1, Math.round(rect.height))
-      dpr = Math.min(window.devicePixelRatio || 1, 2)
+      dpr = lite ? 1 : Math.min(window.devicePixelRatio || 1, 2)
       canvas.width = Math.round(w * dpr)
       canvas.height = Math.round(h * dpr)
 
@@ -257,7 +262,7 @@ export default function HalftoneWordmarkFooter({
       m.fillText(word, (w - box.width) / 2, h + cap * c)
       const img = m.getImageData(0, 0, w, h).data
 
-      const gap = Math.max(3, o.dotGap)
+      const gap = Math.max(3, o.dotGap, lite ? 9 : 0)
       const cols = Math.ceil(w / gap)
       const rows = Math.ceil(h / gap)
       const tmp = []
@@ -312,7 +317,7 @@ export default function HalftoneWordmarkFooter({
         ctx.fillRect(0, 0, w, h)
       }
 
-      const r = o.interactive && !reduced ? Math.max(0, o.radius) : 0
+      const r = o.interactive && !reduced && !lite ? Math.max(0, o.radius) : 0
       const ringAge = ring.t < 0 ? 1e9 : now - ring.t
       const ringR = ringAge * 0.9
       let moving = false
@@ -378,7 +383,7 @@ export default function HalftoneWordmarkFooter({
         ctx.globalCompositeOperation = "source-over"
       }
       // Sleep once everything is home and nothing is pushing.
-      awake = moving || ringAge < 900 || px > -1e4
+      awake = !lite && (moving || ringAge < 900 || px > -1e4)
     }
 
     const loop = (now: number) => {
@@ -418,14 +423,17 @@ export default function HalftoneWordmarkFooter({
 
     layout()
     draw(performance.now())
-    wake()
+    if (!lite) wake()
 
-    root.addEventListener("pointermove", onMove)
-    root.addEventListener("pointerleave", onLeave)
-    root.addEventListener("pointerdown", onDown)
+    if (!lite) {
+      root.addEventListener("pointermove", onMove)
+      root.addEventListener("pointerleave", onLeave)
+      root.addEventListener("pointerdown", onDown)
+    }
     const ro = new ResizeObserver(() => {
       layout()
-      wake()
+      if (lite) draw(performance.now())
+      else wake()
     })
     ro.observe(root)
     const io = new IntersectionObserver((entries) => {
@@ -439,7 +447,8 @@ export default function HalftoneWordmarkFooter({
       document.fonts.ready.then(() => {
         if (!alive) return
         layout()
-        wake()
+        if (lite) draw(performance.now())
+        else wake()
       })
     }
 
@@ -448,9 +457,11 @@ export default function HalftoneWordmarkFooter({
       cancelAnimationFrame(raf)
       ro.disconnect()
       io.disconnect()
-      root.removeEventListener("pointermove", onMove)
-      root.removeEventListener("pointerleave", onLeave)
-      root.removeEventListener("pointerdown", onDown)
+      if (!lite) {
+        root.removeEventListener("pointermove", onMove)
+        root.removeEventListener("pointerleave", onLeave)
+        root.removeEventListener("pointerdown", onDown)
+      }
     }
   }, [key])
 

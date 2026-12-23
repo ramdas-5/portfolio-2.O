@@ -1523,23 +1523,30 @@ export default function SculptureHero(props: SculptureHeroProps) {
     const root = rootRef.current
     const stage = stageRef.current
     if (!root || !stage) return
-    // a fresh canvas per engine: a released WebGL context can never be reused
-    const canvas = document.createElement("canvas")
-    canvas.className = "sh-canvas"
-    canvas.setAttribute("aria-hidden", "true")
-    stage.appendChild(canvas)
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
     const coarse = window.matchMedia("(hover: none), (pointer: coarse)")
     setIsTouch(coarse.matches)
+    // Phones / touch devices use the crisp static sculpture image instead of
+    // the ~100k-particle WebGL simulation, so no GPU work runs on mobile.
+    const lite = coarse.matches || window.innerWidth < 768
+    // a fresh canvas per engine: a released WebGL context can never be reused
+    const canvas = lite ? null : document.createElement("canvas")
     let engine: LiquidEngine | null = null
     const fail = () => {
       root.dataset.gl = "off"
     }
-    try {
-      engine = new LiquidEngine(canvas, optsRef.current(mq.matches), fail)
-      engineRef.current = engine
-    } catch {
-      fail()
+    if (canvas) {
+      canvas.className = "sh-canvas"
+      canvas.setAttribute("aria-hidden", "true")
+      stage.appendChild(canvas)
+      try {
+        engine = new LiquidEngine(canvas, optsRef.current(mq.matches), fail)
+        engineRef.current = engine
+      } catch {
+        fail()
+      }
+    } else {
+      delete root.dataset.swap
     }
 
     const ro = new ResizeObserver(() => relayout())
@@ -1587,25 +1594,29 @@ export default function SculptureHero(props: SculptureHeroProps) {
       const [x, y] = pos(e)
       engine?.pointer("leave", x, y, e.pointerType === "touch")
     }
-    root.addEventListener("pointermove", onMove, { passive: true })
-    root.addEventListener("pointerdown", onDown, { passive: true })
-    root.addEventListener("pointerup", onUp, { passive: true })
-    root.addEventListener("pointercancel", onUp, { passive: true })
-    root.addEventListener("pointerleave", onLeave, { passive: true })
+    if (!lite) {
+      root.addEventListener("pointermove", onMove, { passive: true })
+      root.addEventListener("pointerdown", onDown, { passive: true })
+      root.addEventListener("pointerup", onUp, { passive: true })
+      root.addEventListener("pointercancel", onUp, { passive: true })
+      root.addEventListener("pointerleave", onLeave, { passive: true })
+    }
 
     return () => {
       ro.disconnect()
       io.disconnect()
       document.removeEventListener("visibilitychange", onVis)
       mq.removeEventListener?.("change", onMq)
-      root.removeEventListener("pointermove", onMove)
-      root.removeEventListener("pointerdown", onDown)
-      root.removeEventListener("pointerup", onUp)
-      root.removeEventListener("pointercancel", onUp)
-      root.removeEventListener("pointerleave", onLeave)
+      if (!lite) {
+        root.removeEventListener("pointermove", onMove)
+        root.removeEventListener("pointerdown", onDown)
+        root.removeEventListener("pointerup", onUp)
+        root.removeEventListener("pointercancel", onUp)
+        root.removeEventListener("pointerleave", onLeave)
+      }
       engine?.destroy()
       engineRef.current = null
-      canvas.remove()
+      canvas?.remove()
       delete root.dataset.gl
     }
   }, [relayout])

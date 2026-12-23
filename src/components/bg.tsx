@@ -348,6 +348,20 @@ export default function KineticGrid({
     };
 
     setSize();
+    // Phones: paint one static frame (no pointer warp, no 60fps loop) and only
+    // redraw on resize, so a full-screen canvas is not re-rendered every frame
+    // behind every section while the page scrolls.
+    const coarse = window.matchMedia?.("(pointer: coarse)")?.matches ?? false;
+    const lite = coarse || window.innerWidth < 768;
+    if (lite) {
+      draw(performance.now());
+      const onResize = () => {
+        setSize();
+        draw(performance.now());
+      };
+      window.addEventListener("resize", onResize);
+      return () => window.removeEventListener("resize", onResize);
+    }
     window.addEventListener("resize", setSize);
 
     const onMouseMove = (e: MouseEvent) => {
@@ -376,7 +390,7 @@ export default function KineticGrid({
         cancelAnimationFrame(rafRef.current);
       }
     };
-  }, [animate]);
+  }, [animate, draw]);
 
   // ── Render ──────────────────────────────────────────────────────────────────
 

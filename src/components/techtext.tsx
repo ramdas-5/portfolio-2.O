@@ -179,6 +179,9 @@ const TechText = ({
     if (!container || !canvas || !ctx || !scratchCtx) return undefined;
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    // Touch devices: no idle sweep and no pointer/drag listeners, so the canvas
+    // renders once instead of redrawing every frame on phones.
+    const coarse = window.matchMedia?.('(pointer: coarse)')?.matches ?? false;
     let width = 1;
     let height = 1;
     let dpr = 1;
@@ -781,7 +784,7 @@ const TechText = ({
       const progress = introOn ? clamp01((introClock - INTRO_DELAY) / Math.max(0.3, s.introDuration)) : 1;
       introducing = introOn && progress < 1;
 
-      const sweeping = !introducing && s.sweep && !reducedMotion && !pointer.inside && dragging < 0;
+      const sweeping = !introducing && s.sweep && !coarse && !reducedMotion && !pointer.inside && dragging < 0;
       if (sweeping) clock += dt * s.speed;
       pulse += dt;
       let targetX = pointer.x;
@@ -988,16 +991,18 @@ const TechText = ({
       pointer.y = e.clientY - rect.top;
     };
     const onMove = (e: PointerEvent) => {
+      if (coarse) return;
       locate(e);
       pointer.inside = true;
       wake();
     };
     const onLeave = () => {
-      if (dragging >= 0) return;
+      if (coarse || dragging >= 0) return;
       pointer.inside = false;
       wake();
     };
     const onDown = (e: PointerEvent) => {
+      if (coarse) return;
       locate(e);
       pointer.inside = true;
       const s = settingsRef.current;
@@ -1016,6 +1021,7 @@ const TechText = ({
       wake();
     };
     const onUp = (e: PointerEvent) => {
+      if (coarse) return;
       if (dragging >= 0) {
         dragging = -1;
         container.releasePointerCapture?.(e.pointerId);
@@ -1037,12 +1043,14 @@ const TechText = ({
       wake();
     };
 
-    container.addEventListener('pointermove', onMove, { passive: true });
-    container.addEventListener('pointerenter', onMove, { passive: true });
-    container.addEventListener('pointerdown', onDown, { passive: true });
-    container.addEventListener('pointerup', onUp, { passive: true });
-    container.addEventListener('pointercancel', onUp, { passive: true });
-    container.addEventListener('pointerleave', onLeave, { passive: true });
+    if (!coarse) {
+      container.addEventListener('pointermove', onMove, { passive: true });
+      container.addEventListener('pointerenter', onMove, { passive: true });
+      container.addEventListener('pointerdown', onDown, { passive: true });
+      container.addEventListener('pointerup', onUp, { passive: true });
+      container.addEventListener('pointercancel', onUp, { passive: true });
+      container.addEventListener('pointerleave', onLeave, { passive: true });
+    }
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
@@ -1070,12 +1078,14 @@ const TechText = ({
       themeObserver.disconnect();
       schemeQuery?.removeEventListener?.('change', wake);
       container.style.cursor = '';
-      container.removeEventListener('pointermove', onMove);
-      container.removeEventListener('pointerenter', onMove);
-      container.removeEventListener('pointerdown', onDown);
-      container.removeEventListener('pointerup', onUp);
-      container.removeEventListener('pointercancel', onUp);
-      container.removeEventListener('pointerleave', onLeave);
+      if (!coarse) {
+        container.removeEventListener('pointermove', onMove);
+        container.removeEventListener('pointerenter', onMove);
+        container.removeEventListener('pointerdown', onDown);
+        container.removeEventListener('pointerup', onUp);
+        container.removeEventListener('pointercancel', onUp);
+        container.removeEventListener('pointerleave', onLeave);
+      }
     };
   }, []);
 
