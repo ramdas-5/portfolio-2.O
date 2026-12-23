@@ -1442,6 +1442,18 @@ export default function SculptureHero(props: SculptureHeroProps) {
   )
   const [isMobile, setIsMobile] = React.useState(false)
   const mobileRef = React.useRef(false)
+  // Phones / touch devices get no hero image at all (the sculpted particle
+  // form is desktop-only); track it so the image is not rendered or fetched.
+  const [liteView, setLiteView] = React.useState(
+    () => typeof window !== "undefined" && window.matchMedia("(max-width: 767px), (pointer: coarse)").matches
+  )
+  React.useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px), (pointer: coarse)")
+    const onChange = () => setLiteView(mq.matches)
+    onChange()
+    mq.addEventListener?.("change", onChange)
+    return () => mq.removeEventListener?.("change", onChange)
+  }, [])
   // pick the image for the current theme and layout, falling back sensibly
   const activeSrc =
     (isMobile && mode === "dark" && (mobileDarkSrc || darkSrc)) ||
@@ -1624,6 +1636,7 @@ export default function SculptureHero(props: SculptureHeroProps) {
   // (re)load the sculpture whenever the theme or layout asks for another image;
   // the canvas dips out while the static image covers the swap
   React.useEffect(() => {
+    if (liteView) return
     const root = rootRef.current
     const engine = engineRef.current
     if (!root) return
@@ -1662,7 +1675,7 @@ export default function SculptureHero(props: SculptureHeroProps) {
       image.onload = null
       image.onerror = null
     }
-  }, [activeSrc, relayout])
+  }, [activeSrc, relayout, liteView])
 
   // live option updates without re-creating the engine
   React.useEffect(() => {
@@ -1697,7 +1710,9 @@ export default function SculptureHero(props: SculptureHeroProps) {
         </div>
       ) : null}
       <div ref={stageRef} className="sh-stage" aria-hidden="true">
-        <img ref={imgRef} className="sh-fallback" src={activeSrc} alt="" crossOrigin="anonymous" draggable={false} />
+        {!liteView && (
+          <img ref={imgRef} className="sh-fallback" src={activeSrc} alt="" crossOrigin="anonymous" draggable={false} />
+        )}
       </div>
       <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{imageAlt}</span>
 
@@ -1745,7 +1760,7 @@ export default function SculptureHero(props: SculptureHeroProps) {
         </nav>
       )}
 
-      {interactive && hintText ? (
+      {!liteView && interactive && hintText ? (
         <div ref={hintRef} className="sh-hint" aria-hidden="true">
           {hintText}
         </div>
