@@ -9,14 +9,14 @@ import { usePathname } from '../lib/router.js'
 // the same control rather than a separate, plainer bar.
 const NAV_ITEMS = [
   { label: 'Home', href: '/' },
-  { label: 'Brain Spill', href: '/blog' },
+  { label: 'Flexbox', href: '/blog' },
   { label: 'Contact', href: '/contact' },
 ]
 
 // Blog-sized version of the portfolio footer columns.
 const FOOTER_COLUMNS = [
   {
-    title: 'Brain Spill',
+    title: 'Flexbox',
     links: [
       { label: 'All posts', href: '/blog' },
     ],
@@ -55,10 +55,10 @@ export function BlogShell({ children, title, flush = false }) {
     ? '/ contact'
     : pathname.startsWith('/admin')
       ? '/ admin'
-      : '/ brain spill'
+      : '/ flexbox'
 
   useEffect(() => {
-    document.title = title ? `${title} — Ramdas Hembram` : 'Brain Spill — Ramdas Hembram'
+    document.title = title ? `${title} — Ramdas Hembram` : 'Flexbox — Ramdas Hembram'
   }, [title])
 
   return (

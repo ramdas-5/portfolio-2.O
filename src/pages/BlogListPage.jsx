@@ -25,14 +25,14 @@ export default function BlogListPage() {
   }, [])
 
   return (
-    <BlogShell title="Brain Spill">
+    <BlogShell title="Flexbox">
       <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.2em] text-white/40">
-            Thoughts, spilled.
+            Wins, events &amp; pure flex.
           </p>
           <h1 className="text-4xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
-            Brain Spill
+            Flexbox
           </h1>
         </div>
       </div>

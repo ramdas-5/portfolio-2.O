@@ -113,7 +113,7 @@ const dockItems = [
   { title: 'About', icon: <IconUser className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#about' },
   { title: 'Skills', icon: <IconCode className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#skill' },
   { title: 'Projects', icon: <IconFolder className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#projects' },
-  { title: 'Brain Spill', icon: <FileText className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '/blog' },
+  { title: 'Flexbox', icon: <FileText className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '/blog' },
   { title: 'Education', icon: <IconSchool className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#education' },
   { title: 'Soft Skills', icon: <IconSparkles className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#soft-skills' },
   { title: 'Experience', icon: <IconBriefcase className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#experience' },
@@ -136,7 +136,7 @@ const footerColumns = [
   {
     title: 'More',
     links: [
-      { label: 'Brain Spill', href: '/blog' },
+      { label: 'Flexbox', href: '/blog' },
       { label: 'Education', href: '#education' },
       { label: 'Experience', href: '#experience' },
       { label: 'Certifications', href: '#certification' },
@@ -488,7 +488,7 @@ function App() {
             logoHref="#home"
             activeHref={navItems[activeNavIndex]?.href}
             ctas={[
-              { label: 'Brain Spill', href: '/blog' },
+              { label: 'Flexbox', href: '/blog' },
               { label: 'Contact', href: '/contact' },
             ]}
             logo={
@@ -984,6 +984,7 @@ function App() {
         staying root-level keeps KineticGrid's `z-10` stacking context from
         trapping it (later sections would steal its pointer events otherwise). */}
     <TargetCursor
+      targetSelector="a, button, label, [role='button'], .cursor-target"
       spinDuration={2}
       hoverDuration={0.2}
       size={36}
