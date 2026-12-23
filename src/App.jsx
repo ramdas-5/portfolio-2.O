@@ -99,25 +99,25 @@ import {
 
 const navItems = [
   { label: 'Home', href: '#home' },
-  { label: 'About', href: '#about' },
-  { label: 'Skills', href: '#skill' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Education', href: '#education' },
-  { label: 'Soft Skills', href: '#soft-skills' },
-  { label: 'Experience', href: '#experience' },
-  { label: 'Certifications', href: '#certification' },
+  { label: 'Who I Am', href: '#about' },
+  { label: 'Tech Arsenal', href: '#skill' },
+  { label: 'Things I Built', href: '#projects' },
+  { label: 'Degree Dungeon', href: '#education' },
+  { label: 'Beyond Code', href: '#soft-skills' },
+  { label: 'Work Chronicles', href: '#experience' },
+  { label: 'Trophy Shelf', href: '#certification' },
 ]
 
 const dockItems = [
   { title: 'Home', icon: <IconHome className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#home' },
-  { title: 'About', icon: <IconUser className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#about' },
-  { title: 'Skills', icon: <IconCode className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#skill' },
-  { title: 'Projects', icon: <IconFolder className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#projects' },
+  { title: 'Who I Am', icon: <IconUser className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#about' },
+  { title: 'Tech Arsenal', icon: <IconCode className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#skill' },
+  { title: 'Things I Built', icon: <IconFolder className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#projects' },
   { title: 'Flexbox', icon: <FileText className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '/blog' },
-  { title: 'Education', icon: <IconSchool className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#education' },
-  { title: 'Soft Skills', icon: <IconSparkles className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#soft-skills' },
-  { title: 'Experience', icon: <IconBriefcase className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#experience' },
-  { title: 'Certifications', icon: <IconCertificate className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#certification' },
+  { title: 'Degree Dungeon', icon: <IconSchool className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#education' },
+  { title: 'Beyond Code', icon: <IconSparkles className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#soft-skills' },
+  { title: 'Work Chronicles', icon: <IconBriefcase className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#experience' },
+  { title: 'Trophy Shelf', icon: <IconCertificate className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '#certification' },
   { title: 'Contact', icon: <IconMail className="h-full w-full text-neutral-600 dark:text-neutral-400" />, href: '/contact' },
 ]
 
@@ -128,18 +128,18 @@ const footerColumns = [
     title: 'Explore',
     links: [
       { label: 'Home', href: '#home' },
-      { label: 'About', href: '#about' },
-      { label: 'Skills', href: '#skill' },
-      { label: 'Projects', href: '#projects' },
+      { label: 'Who I Am', href: '#about' },
+      { label: 'Tech Arsenal', href: '#skill' },
+      { label: 'Things I Built', href: '#projects' },
     ],
   },
   {
     title: 'More',
     links: [
       { label: 'Flexbox', href: '/blog' },
-      { label: 'Education', href: '#education' },
-      { label: 'Experience', href: '#experience' },
-      { label: 'Certifications', href: '#certification' },
+      { label: 'Degree Dungeon', href: '#education' },
+      { label: 'Work Chronicles', href: '#experience' },
+      { label: 'Trophy Shelf', href: '#certification' },
       { label: 'Contact', href: '/contact' },
     ],
   },
@@ -483,8 +483,9 @@ function App() {
             embedded
             theme="dark"
             widthClass="max-w-6xl"
-            itemsClassName="hidden min-w-0 items-center overflow-x-auto lg:flex"
-            menuClassName="lg:hidden"
+            itemsClassName="hidden min-w-0 items-center xl:flex"
+            className="[&_ul_a]:px-2.5 [&_ul_a]:text-[13px] [&_ul_a]:whitespace-nowrap [&_ul_li]:shrink-0"
+            menuClassName="xl:hidden"
             logoHref="#home"
             activeHref={navItems[activeNavIndex]?.href}
             ctas={[

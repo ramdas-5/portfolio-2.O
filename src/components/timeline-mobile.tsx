@@ -1,3 +1,5 @@
+import { Satin } from "./satin";
+
 type JourneyItem = {
   id: string;
   year: string;
@@ -33,14 +35,11 @@ export default function TimelineMobile({
 }: TimelineMobileProps) {
   return (
     <div id="journey-mobile" className="w-full px-6" style={{ color: textColor }}>
-      <div className="mb-8 overflow-hidden rounded-2xl border border-white/10 bg-[#161618]">
+      <div className="mb-8 overflow-hidden rounded-2xl border border-white/10 bg-transparent">
         {imageUrl ? (
-          <img
-            src={imageUrl}
-            alt={imageAlt}
-            draggable={false}
-            className="block max-h-[60vh] w-full object-contain"
-          />
+          <div className="aspect-[4/5] w-full">
+            <Satin src={imageUrl} alt={imageAlt} gather={0.6} sheen={0.8} />
+          </div>
         ) : null}
         <div className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-4">
           <h3 className="text-xl font-semibold leading-tight">{title}</h3>

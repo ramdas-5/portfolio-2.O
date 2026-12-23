@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArticleCard } from '../components/card-8.tsx'
+import ApertureCarousel from '../components/aperture-carousel.tsx'
 import { BlogShell, formatDate } from './blog-shell.jsx'
 
 export default function BlogPostPage({ slug }) {
@@ -49,10 +50,26 @@ export default function BlogPostPage({ slug }) {
         </div>
       ) : state.post ? (
         <article className="mx-auto w-full max-w-5xl">
-          {/* Featured card: thumbnail slider on one side, post details on the other */}
+          {(() => {
+            const gallery = [state.post.cover_image, ...(state.post.images || [])].filter(Boolean)
+            return gallery.length > 0 ? (
+              <div className="mb-8 overflow-hidden rounded-2xl border border-white/10">
+                <ApertureCarousel
+                  slides={gallery.map((image) => ({ image, alt: state.post.title }))}
+                  height="clamp(240px, 56vw, 520px)"
+                  autoplay={gallery.length > 1 ? 6000 : 0}
+                  fit="contain"
+                  ink="#f1efea"
+                  ariaLabel={`${state.post.title} images`}
+                />
+              </div>
+            ) : null
+          })()}
+
+          {/* Featured card: post details and body */}
           <ArticleCard
             featured
-            images={[state.post.cover_image, ...(state.post.images || [])].filter(Boolean)}
+            showMedia={false}
             imageAlt={state.post.title}
             title={state.post.title}
             headingLevel={1}

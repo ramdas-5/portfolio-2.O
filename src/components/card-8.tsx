@@ -24,6 +24,8 @@ export interface ArticleCardProps extends React.HTMLAttributes<HTMLDivElement> {
   tags?: string[];
   /** Where the card links to (usually `/blog/:slug`). */
   href?: string;
+  /** Set to false when the image area is rendered outside the card. */
+  showMedia?: boolean;
   onShareClick?: () => void;
 }
 
@@ -48,6 +50,7 @@ const ArticleCard = React.forwardRef<HTMLDivElement, ArticleCardProps>(
       readTime,
       tags,
       href,
+      showMedia = true,
       onShareClick,
       children,
       ...props
@@ -91,6 +94,7 @@ const ArticleCard = React.forwardRef<HTMLDivElement, ArticleCardProps>(
         {...props}
       >
         {/* Image section - thumbnail slider */}
+        {showMedia ? (
         <div
           className={cn(
             'relative w-full shrink-0 overflow-hidden bg-gradient-to-br from-white/10 to-white/[0.02]',
@@ -179,6 +183,7 @@ const ArticleCard = React.forwardRef<HTMLDivElement, ArticleCardProps>(
             ) : null}
           </div>
         </div>
+        ) : null}
 
         {/* Details section */}
         <div
