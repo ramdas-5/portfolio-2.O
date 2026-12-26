@@ -98,7 +98,7 @@ export function LiquidGlassNavbar({
   embedded = false,
   theme = "light",
   widthClass = "max-w-3xl",
-  itemsClassName = "hidden min-w-0 items-center overflow-x-auto lg:flex",
+  itemsClassName = "hidden min-w-0 items-center lg:flex",
   menuClassName = "lg:hidden",
   logoHref = "#top",
   activeHref,
